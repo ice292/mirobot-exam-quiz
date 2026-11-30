@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ข้อสอบซ้อมแขนกล</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (study)
+   IDEA the Thai OMR answer sheet: blue printed bubbles you fill in, graded right/wrong
+   PICTURE the answer sheet itself: one bubble per question, grouped by topic, filled as you answer
+   COLOUR paper white, OMR print blue, graphite ink, green right, red wrong
+   TYPE IBM Plex Sans Thai 700 + 400
+   LAYOUT laptop: title + score left, answer sheet right, quiz card below full width; phone: title, sheet, card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10141c);--paper:light-dark(#f4f7ff,#171d29);--ink:light-dark(#1d2330,#e8ecf5);--mute:light-dark(#5b6476,#9aa4b8);--print:light-dark(#2f5bd3,#7c9cff);--printSoft:light-dark(#dfe7fb,#24304a);--ok:light-dark(#12924c,#3fd486);--okBg:light-dark(#e3f6eb,#173326);--bad:light-dark(#d93a3f,#ff6b6f);--badBg:light-dark(#fde8e8,#3a1d20);--line:light-dark(#d5dcec,#2b3549)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--paper);border-bottom:2px solid var(--print)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,48px);align-items:start}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.01em;margin:0 0 10px;font-weight:700}
+.lead{color:var(--mute);margin:0 0 18px;max-width:34em}
+.score{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:6.5em}
+.stat b{display:block;font-size:28px;line-height:1.1;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.ok b{color:var(--ok)}.stat.bad b{color:var(--bad)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{border:1.5px solid var(--print);background:var(--bg);color:var(--print);border-radius:10px;padding:8px 14px;font-weight:500;min-height:44px}
+.btn:hover{background:var(--printSoft)}
+.btn.solid{background:var(--print);color:#fff}
+.btn:focus-visible,.opt:focus-visible,.bub:focus-visible,.chip:focus-visible{outline:3px solid var(--print);outline-offset:2px}
+.sheet{background:var(--bg);border:2px solid var(--print);border-radius:14px;padding:14px 16px 10px;position:relative}
+.sheet h2{margin:0 0 8px;font-size:15px;color:var(--print);font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sheet h2 small{font-weight:400;color:var(--mute)}
+.grp{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.grp:first-of-type{border-top:0}
+.grp .nm{font-size:13px;color:var(--print);font-weight:500;line-height:1.3}
+.grp .nm em{display:block;font-style:normal;color:var(--mute);font-weight:400}
+.bubs{display:flex;flex-wrap:wrap;gap:5px}
+.bub{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--print);background:transparent;color:var(--print);font-size:9.5px;line-height:1;padding:0;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.bub.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.bub.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.bub.cur{box-shadow:0 0 0 3px var(--printSoft),0 0 0 4.5px var(--print)}
+.tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:2px solid var(--line)}
+.tab{border:0;background:none;padding:10px 16px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px;min-height:44px}
+.tab[aria-selected=true]{color:var(--print);border-color:var(--print)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;min-height:38px}
+.chip[aria-pressed=true]{border-color:var(--print);background:var(--printSoft);color:var(--print);font-weight:500}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);background:var(--bg)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:8px}
+.q{font-size:clamp(19px,2.2vw,23px);font-weight:500;line-height:1.5;margin:0 0 18px}
+.q pre.code{font-weight:400}
+.q code,.ex code,.sum code{font-family:Consolas,"Courier New",monospace;background:var(--printSoft);padding:1px 6px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:52px}
+.opt:hover:not([disabled]){border-color:var(--print);background:var(--paper)}
+.opt .k{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--print);color:var(--print);display:grid;place-items:center;font-weight:700;font-size:15px}
+.opt.ok{border-color:var(--ok);background:var(--okBg)}.opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badBg)}.opt.bad .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.ex{margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--paper);border-left:4px solid var(--print)}
+.ex b{color:var(--print)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.done{text-align:center;padding:10px 0}
+.done .big{font-size:clamp(48px,8vw,72px);font-weight:700;line-height:1;color:var(--print)}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.sum{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.sum h3{margin:0 0 8px;color:var(--print);font-size:18px}
+.sum ul{margin:0;padding-left:1.15em}
+.sum li{margin:3px 0}
+.scroll{overflow-x:auto}
+.sum table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+.sum td{border-top:1px solid var(--line);padding:5px 6px;vertical-align:top}
+.sum td:first-child{white-space:nowrap;font-weight:500}
+.bub.fill{background:var(--print);color:#fff}
+.opt.pick{border-color:var(--print);background:var(--printSoft)}.opt.pick .k{background:var(--print);color:#fff}
+.hint{color:var(--mute);font-size:14px;margin:12px 0 0}
+.warn{color:var(--bad);font-weight:500;margin:10px 0 0}
+.chip small{color:var(--mute);font-size:12px}
+pre.code{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:14px/1.5 Consolas,"Courier New",monospace;overflow-x:auto;margin:12px 0 0;white-space:pre}
+.result{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:24px;align-items:center}
+.result .big{font-size:clamp(52px,8vw,76px);font-weight:700;line-height:1;color:var(--print)}
+.result .big small{font-size:.4em;color:var(--mute)}
+.cats{display:grid;gap:6px}
+.crow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.crow b{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--badBg);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.rh{font-size:20px;margin:8px 0 12px}
+.rev{border:1.5px solid var(--line);border-left:5px solid var(--bad);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.rev.r-ok{border-left-color:var(--ok)}
+.rev .q{font-size:17px;margin:0 0 8px}
+.you{margin:4px 0;padding:6px 10px;border-radius:8px}
+.you.ok{background:var(--okBg);color:var(--ok);font-weight:500}
+.you.no{background:var(--badBg);color:var(--bad);font-weight:500}
+@media(max-width:600px){.result{grid-template-columns:minmax(0,1fr)}.crow{grid-template-columns:7em minmax(0,1fr) 3em}}
+.foot{color:var(--mute);font-size:13px;margin-top:18px}
+@media(max-width:820px){.head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.grp{grid-template-columns:minmax(0,1fr)}.bub{width:24px;height:24px}.stat b{font-size:24px}}
+@media(prefers-reduced-motion:no-preference){.opt,.bub{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap head">
+  <div>
+   <h1>ข้อสอบซ้อม แขนกล + บอร์ด IDX-485 + จอ HMI-485</h1>
+   <p class="lead"><b>โหมดฝึก</b> ตอบแล้วเฉลยทันที · <b>สอบจริง</b> สุ่ม 100 ข้อจากคลัง ตอบแล้วรู้ผลทันที ทำครบแล้วกดส่งเพื่อดูคะแนนรวมและข้อที่ผิดทั้งหมด</p>
+   <div class="score">
+    <div class="stat"><b id="sDone">0/0</b><span id="lDone">ทำแล้ว</span></div>
+    <div class="stat ok"><b id="sOk">0</b><span>ถูก</span></div>
+    <div class="stat bad"><b id="sBad">0</b><span>ผิด</span></div>
+    <div class="stat"><b id="sPct">–</b><span>คะแนน</span></div>
+   </div>
+   <div class="actions">
+    <button class="btn solid" id="bExam">สอบจริง 100 ข้อ (สุ่ม)</button>
+    <button class="btn" id="bPractice" hidden>กลับโหมดฝึก</button>
+    <button class="btn" id="bWrong">ฝึกข้อที่ผิดซ้ำ</button>
+    <button class="btn" id="bReset">ล้างคำตอบทั้งหมด</button>
+   </div>
+  </div>
+  <div class="sheet" aria-label="กระดาษคำตอบ">
+   <h2><span id="sheetT">กระดาษคำตอบ</span> <small>กดวงกลมเพื่อไปข้อนั้น</small></h2>
+   <div id="sheet"></div>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <div class="tabs" role="tablist">
+   <button class="tab" role="tab" id="tQuiz" aria-selected="true">ทำข้อสอบ</button>
+   <button class="tab" role="tab" id="tSum" aria-selected="false">สรุปเนื้อหา</button>
+  </div>
+  <section id="pQuiz">
+   <div class="chips" id="chips"></div>
+   <div class="card" id="card"></div>
+  </section>
+  <section id="pSum" hidden>
+   <div class="sumgrid" id="sum"></div>
+  </section>
+  <p class="foot">ที่มา: คู่มือ INEX บทที่ 1–6 (4 พ.ย. 69), เอกสาร HMI-485, สรุปคำสั่ง RS-485 G-CODE และคำศัพท์พื้นฐานในวิทยาการหุ่นยนต์ · ข้อสอบนี้ผู้ช่วยแต่งขึ้นเพื่อซ้อม ไม่ใช่ข้อสอบจริง</p>
+ </div>
+</main>
+
+<script>
+{
+const CATS=[
+ {id:'v',name:'คำศัพท์หุ่นยนต์',en:'Kinematics, DOF'},
+ {id:'m',name:'แขน Mirobot',en:'ความปลอดภัย, กล่อง'},
+ {id:'g',name:'G-code',en:'คำสั่ง, Error'},
+ {id:'i',name:'บอร์ด IDX-485',en:'Arduino, ขา'},
+ {id:'h',name:'จอ HMI-485',en:'EEZ Studio'},
+ {id:'r',name:'RS-485',en:'โปรโตคอล'},
+ {id:'c',name:'โค้ดนี้ทำอะไร',en:'อ่านโค้ด'}];
+const L=s=>'<pre class="code">'+s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>';
+// a[0] คือคำตอบที่ถูก (สลับตำแหน่งตอนแสดง)
+const Q=[
+['v','Kinematics (จลนศาสตร์) คือการวิเคราะห์การเคลื่อนที่แบบใด',['ไม่คำนึงถึงแรง ใช้แค่เรขาคณิต เช่น ความยาวก้านต่อและ DOF','คำนึงถึงแรง มวล และโมเมนต์ความเฉื่อย','วิเคราะห์เฉพาะกระแสไฟของมอเตอร์','วิเคราะห์ความร้อนของข้อต่อ'],'Kinematics ดูแค่รูปทรงเรขาคณิต ส่วนแบบที่คิดเรื่องแรงคือ Dynamics'],
+['v','Dynamics (พลวัตศาสตร์) ต้องรู้อะไรเพิ่มจาก Kinematics',['มวลและโมเมนต์ความเฉื่อย','ความยาวของก้านต่อ','จำนวนข้อต่อ','ชื่อรุ่นของแขน'],'Dynamics วิเคราะห์การเคลื่อนที่ที่เกิดจากแรง จึงต้องรู้มวลและโมเมนต์ความเฉื่อยเพื่อคำนวณความเร่ง'],
+['v','Forward Kinematics คือการคำนวณแบบใด',['รู้มุมข้อต่อ → หาตำแหน่งและท่าทางของปลายแขน','รู้ตำแหน่งปลายแขน → หามุมข้อต่อ','รู้แรงบิด → หาความเร่ง','รู้ความเร็วมอเตอร์ → หาแรงดันไฟ'],'จลนศาสตร์ไปข้างหน้า: จากมุมข้อต่อ คาดคะเนตำแหน่ง/ท่าทางของปลายแขน'],
+['v','Inverse Kinematics คือการคำนวณแบบใด',['รู้ตำแหน่งและท่าทางปลายแขน → หามุมข้อต่อ','รู้มุมข้อต่อ → หาตำแหน่งปลายแขน','รู้มวล → หาแรง','รู้ความยาว → หาน้ำหนัก'],'จลนศาสตร์ผกผัน: จากตำแหน่งที่ต้องการ คำนวณมุมข้อต่อ ต้องแก้สมการ จึงซับซ้อนกว่าแบบไปข้างหน้า'],
+['v','สั่ง <code>M20 G90 G00 X200 Y0 Z150</code> แขนต้องใช้การคำนวณแบบใดเพื่อหาว่าแต่ละข้อต่อต้องหมุนเท่าไร',['Inverse Kinematics','Forward Kinematics','Dynamics','ไม่ต้องคำนวณ'],'M20 สั่งด้วยตำแหน่งปลายแขน (X Y Z) แขนจึงต้องคำนวณย้อนหามุมข้อต่อ = Inverse Kinematics'],
+['v','DOF (Degree of Freedom) หมายถึงอะไร',['จำนวนตัวแปรอิสระที่ใช้ระบุโครงแบบของวัตถุ','จำนวนมอเตอร์ทั้งหมดในโรงงาน','จำนวนก้านต่อที่ยึดติดกัน','ความเร็วสูงสุดของแขน'],'องศาอิสระ = จำนวนตัวแปรอิสระที่ระบุโครงแบบจลนศาสตร์'],
+['v','กล่องที่ลอยอยู่ในปริภูมิ 3 มิติ มีกี่ DOF',['6 (X, Y, Z + Roll, Pitch, Yaw)','3','4','9'],'ตำแหน่ง 3 + ทิศทาง 3 (Roll Pitch Yaw) = 6 DOF'],
+['v','กล่องบนพื้นราบ 2 มิติ มีกี่ DOF',['3 (x, y และมุมหมุน θ)','2','6','1'],'ใน 2 มิติ ตำแหน่ง x, y และทิศทาง θ อย่างละหนึ่ง = 3 DOF'],
+['v','ก้านต่อ (Link) สองชิ้นที่ยึดแน่น ไม่ขยับสัมพัทธ์กันเลย ให้นับเป็นอะไร',['ก้านต่อเชิงประกอบ 1 ชิ้น','ก้านต่อ 2 ชิ้น','ข้อต่อ 1 ข้อ','DOF 1 ค่า'],'ก้านต่อที่เชื่อมกันโดยไม่เคลื่อนที่สัมพัทธ์ ให้ถือเป็นก้านต่อเชิงประกอบหนึ่งชิ้น'],
+['v','ข้อต่อแบบ Revolute (R) ทำให้เกิดการเคลื่อนที่แบบใด',['หมุนสัมพัทธ์ คล้ายบานพับ','เลื่อนเป็นเส้นตรง','สั่นไปมา','ยืดหดแบบสปริง'],'ข้อต่อหมุน (R) คล้ายบานพับ ส่วนข้อต่อเลื่อน (P) ทำให้เลื่อนตรง'],
+['v','ข้อต่อแบบ Prismatic (P) เหมือนอุปกรณ์ใด',['รางเลื่อนที่ขยับเป็นเส้นตรง','บานพับประตู','ข้อมือหมุน','ฐานหมุนของแขน'],'ข้อต่อเลื่อน (P) ให้การเลื่อน (translation) แบบสัมพัทธ์ เช่น รางเลื่อน'],
+['v','หน่วยของแรงบิดที่ข้อต่อหมุน (Joint Effort ของ R-joint) คือ',['นิวตัน-เมตร (Nm)','นิวตัน (N)','เรเดียน','เมตร'],'ข้อต่อเลื่อนวัดแรงเป็นนิวตัน (N) ข้อต่อหมุนวัดแรงบิดเป็นนิวตัน-เมตร (Nm)'],
+['v','Actuated Joint ต่างจาก Free Joint อย่างไร',['มีมอเตอร์/เซอร์โวขับโดยตรง','ไม่มีตัวขับเคลื่อน','หมุนได้รอบเดียว','ใช้ได้เฉพาะแขน 2 มิติ'],'Actuated joint มีตัวขับเคลื่อนควบคุมโดยตรง ส่วน Free joint ไม่มี'],
+['v','TCP (Tool Center Point) Frame ยึดติดอยู่กับส่วนใด',['ก้านต่อสุดท้าย (Link n) ที่ปลายเครื่องมือ','ฐาน (Link 0)','ข้อต่อแรก','โต๊ะทำงาน'],'TCP frame ติดกับ Link สุดท้าย ส่วน Base frame ติดกับ Link 0 (ฐาน)'],
+['v','Joint Configuration หมายถึงอะไร',['ค่าพิกัดของข้อต่อทั้งหมด ณ ขณะหนึ่ง เช่น มุมของข้อต่อหมุน','จำนวนข้อต่อของแขน','ชนิดของมอเตอร์','ลำดับการต่อสาย'],'ค่าการจัดวางข้อต่อ = มุมของ R-joint หรือระยะเลื่อนของ P-joint ทุกข้อในขณะนั้น'],
+['m','WLKATA Mirobot เป็นแขนกลกี่ DOF',['6 DOF','4 DOF','5 DOF','7 DOF'],'Mirobot มี 6 ข้อต่อ J1–J6 (J7 คือแกนเสริม เช่น สายพาน)'],
+['m','ข้อต่อ J1 ของ Mirobot คือส่วนใด',['ฐาน (หมุนซ้าย-ขวา)','ไหล่','ศอก','ข้อมือ'],'J1 ฐาน, J2 ไหล่, J3 ศอก, J4–J6 ข้อมือ'],
+['m','ข้อต่อ J3 ของ Mirobot คือส่วนใด',['ศอก','ฐาน','ไหล่','ข้อมือ'],'J1 ฐาน, J2 ไหล่, J3 ศอก'],
+['m','J7 ใน WLKATA Studio ใช้ควบคุมอะไร',['สายพานหรือรางเลื่อน (แกนเสริม)','ข้อมือหมุน','ปั๊มลม','ไฟสถานะ'],'J7 = แกนที่ 7 สำหรับสายพาน/รางเลื่อน'],
+['m','ข้อใดห้ามทำกับ Mirobot',['บิดข้อต่อ J1 และ J3 ด้วยมือ','กด Homing หลังเปิดเครื่อง','ปิดเครื่องก่อนเปลี่ยน gripper','ยกโดยจับแขนล่างและฐาน'],'J1 และ J3 มีเฟืองทดสูง ห้ามบิดด้วยมือ'],
+['m','การยก Mirobot ที่ถูกต้องคือจับที่ใด',['แขนล่างและฐาน','แขนบน','ปลายเครื่องมือ','สายไฟ'],'ให้ยกโดยจับแขนล่าง + ฐาน ห้ามจับแขนบน'],
+['m','ต้องทำ Homing เมื่อใด',['หลังเปิดเครื่อง หลังหยุดฉุกเฉิน และหลังเชื่อมต่อใหม่','ทุก 10 นาที','เฉพาะครั้งแรกที่ซื้อแขน','ไม่ต้องทำเลย'],'แขนต้อง Homing ทุกครั้งหลังเปิดเครื่อง / หยุดฉุกเฉิน / เชื่อมต่อใหม่ ไม่อย่างนั้นแกนจะล็อก'],
+['m','ก่อนติดหรือถอด gripper / ชุดลม ต้องทำอะไร',['ปิดเครื่องก่อน','กด Homing','เปิดปั๊มลม','ตั้ง Speed เป็น 0'],'ปิดเครื่องก่อนติด/ถอดอุปกรณ์ปลายแขนทุกครั้ง'],
+['m','ต้องติดตั้งไดรเวอร์ใด คอมจึงจะเห็นกล่อง Mirobot เป็นพอร์ต COM',['CH340','FTDI','CP2102','ไม่ต้องติดตั้ง'],'กล่องใช้ชิป CH340 พอร์ตจะแสดงเป็น USB-SERIAL CH340 (COMxx)'],
+['m','ในหน้า Teaching ของ WLKATA Studio ปุ่ม Update ทำอะไร',['เขียนทับจุดที่เลือกด้วยตำแหน่งปัจจุบันของแขน','เพิ่มจุดใหม่ต่อท้าย','อัปเดตโปรแกรม Studio','ลบทุกจุด'],'Add = เพิ่มจุดใหม่, Update = เขียนทับจุดที่เลือก'],
+['m','ไฟล์ Teaching ที่ Save ใน WLKATA Studio มีนามสกุลใด',['.qnd','.ino','.eez-project','.hex'],'Save เป็น .qnd และ Export เป็น .gcode ได้'],
+['m','ข้อห้ามเวลาสร้างไฟล์ Teaching คือข้อใด',['สลับ Angle mode กับ Coord mode กลางไฟล์เดียวกัน','ใช้ความเร็ว F2000','ใส่จุดเกิน 3 จุด','ใช้หัวดูด'],'คู่มือเตือนว่าห้ามสลับโหมด Angle/Coord กลางไฟล์'],
+['m','ไฟสถานะที่กล่อง Mirobot เป็น "สีแดงกะพริบ" หมายถึง',['Offline (ยังไม่พร้อม/ยังไม่ Homing)','Idle พร้อมทำงาน','กำลังรันคำสั่ง','กำลังดาวน์โหลดไฟล์'],'แดงกะพริบ Offline, แดงค้าง Alarm, เขียว Idle, น้ำเงิน Run, ขาว ดาวน์โหลด/เล่นไฟล์'],
+['m','ไฟสถานะที่กล่องเป็น "สีเขียว" หมายถึง',['Idle พร้อมรับคำสั่ง','Alarm','Offline','กำลังเล่นไฟล์'],'เขียว = Idle'],
+['m','ระหว่างกล่องกำลังรันไฟล์ กดปุ่ม OK จะเกิดอะไร',['หยุดชั่วคราว / ทำต่อ (pause/continue)','ลบไฟล์','ปิดเครื่อง','สลับเป็นโหมด RS-485'],'ระหว่างรัน: OK = pause/continue, ← = stop'],
+['g','คำสั่ง <code>$H</code> ทำอะไร',['Homing ทุกแกน','หยุดฉุกเฉิน','ดูพารามิเตอร์','เปิดหัวดูด'],'$H = Homing (กลับหาจุดอ้างอิง) ต้องทำหลังเปิดเครื่อง'],
+['g','<code>G00</code> ต่างจาก <code>G01</code> อย่างไร',['G00 ไปเร็วที่สุด เส้นทางไม่ตรง / G01 เดินเป็นเส้นตรง','G00 เส้นตรง / G01 เร็วที่สุด','G00 หมุนโค้ง / G01 หยุดรอ','เหมือนกันทุกอย่าง'],'G00 = เคลื่อนเร็วสุด (MOVJ) ส่วน G01 = เส้นตรง (MOVL)'],
+['g','<code>G90</code> และ <code>G91</code> คืออะไร',['G90 พิกัดสัมบูรณ์ (Absolute) / G91 พิกัดสัมพัทธ์ (Incremental)','G90 โหมดมุม / G91 โหมดพิกัด','G90 เปิดปั๊ม / G91 ปิดปั๊ม','G90 หมุน 90 องศา / G91 หมุน 91 องศา'],'G90 = ไปที่ตำแหน่งนั้นเลย, G91 = ขยับเพิ่มจากตำแหน่งปัจจุบัน'],
+['g','<code>M20</code> และ <code>M21</code> คืออะไร',['M20 โหมดพิกัดปลายแขน (Cartesian) / M21 โหมดมุมข้อต่อ (Angle)','M20 โหมดมุม / M21 โหมดพิกัด','M20 เปิดปั๊ม / M21 ปิดปั๊ม','M20 Homing / M21 หยุด'],'M20 = Cartesian mode, M21 = Angle mode'],
+['g','ในโหมด <code>M21</code> ค่า <code>X45</code> หมายถึงอะไร',['หมุนข้อต่อ J1 ไปที่ 45 องศา','เลื่อนปลายแขนไป X = 45 มม.','ความเร็ว 45','รอ 45 วินาที'],'ใน M21 ตัวอักษร X Y Z A B C คือมุมของ J1–J6 (องศา)'],
+['g','<code>G04 P1.5</code> หมายถึงอะไร',['หยุดรอ 1.5 วินาที','เดินไป 1.5 มม.','ความเร็ว 1.5','หมุน 1.5 รอบ'],'G04 = หน่วงเวลา P เป็นวินาที'],
+['g','<code>M3 S1000</code> ทำอะไร (กรณีใช้หัวดูด)',['เปิดดูด','ปิดปั๊ม','เป่าลม','ปิด gripper'],'M3 S0 ปิด, S500 เป่า, S1000 ดูด, S40 เปิด gripper, S60 ปิด gripper'],
+['g','หยิบบล็อกขึ้นมาแล้ว ต้องการปล่อยบล็อกลง ใช้คำสั่งใด',['<code>M3 S0</code>','<code>M3 S1000</code>','<code>$H</code>','<code>G04 P0</code>'],'M3 S0 = ปิดปั๊ม หัวดูดจึงปล่อยบล็อก'],
+['g','<code>F2000</code> มีหน่วยเป็นอะไร (ในโหมด M20)',['มิลลิเมตรต่อนาที (mm/min)','มิลลิเมตรต่อวินาที','องศาต่อวินาที','รอบต่อนาที'],'F คือความเร็วหน่วย mm/min'],
+['g','คำสั่งเคลื่อนที่ใดไม่จำเป็นต้องมีค่า F',['G00','G01','G02','G03'],'คู่มือ: F จำเป็นสำหรับทุกคำสั่ง ยกเว้น G00 ถ้าไม่ตั้งจะเกิด E113'],
+['g','<code>G02</code> และ <code>G03</code> ใช้ทำอะไร',['เดินเป็นส่วนโค้ง ตามเข็ม / ทวนเข็มนาฬิกา','หยุด / ทำต่อ','เปิด / ปิดปั๊ม','Homing แกน 2 / แกน 3'],'G02 โค้งตามเข็ม, G03 โค้งทวนเข็ม (ใช้ได้เฉพาะ M20)'],
+['g','<code>G05</code> คือการเคลื่อนที่แบบใด',['แบบประตู: ยกขึ้น ข้ามไป แล้วลง (ความสูงตาม $49)','แบบสุ่ม','แบบหมุนรอบตัว','แบบสั่น'],'G05 = JUMP / door-type ยกสูงตาม $49 (ค่าเริ่ม 30 mm)'],
+['g','<code>M50</code> ใช้ทำอะไร',['ปลดล็อกทุกแกน','ล็อกทุกแกน','ตั้งความเร็ว 50','หยุดรอ 50 วินาที'],'M50 ปลดล็อกแกน (ใช้แก้ A106 ได้ เช่นเดียวกับ $h)'],
+['g','ส่ง <code>?</code> ไปที่แขนเพื่ออะไร',['ถามสถานะและตำแหน่งปัจจุบัน','ยกเลิกคำสั่ง','ดูวิธีใช้','รีเซ็ตเครื่อง'],'? ตอบกลับเป็น <Idle,Angle...,Cartesian...> บอกสถานะ มุม และพิกัด'],
+['g','คำสั่ง <code>$$</code> ใช้ทำอะไร',['ดูพารามิเตอร์ทั้งหมด','Homing แบบเร็ว','ลบไฟล์','หยุดฉุกเฉิน'],'$$ แสดงพารามิเตอร์ทั้งหมด และแก้ด้วย $n=ค่า (บันทึกถาวร)'],
+['g','Error <code>E111</code> เกิดจากอะไร',['ใส่ G90 และ G91 ในบรรทัดเดียวกัน','ไม่ได้ตั้งความเร็ว F','พิกัดนอกพื้นที่ทำงาน','ยังไม่ Homing'],'E111 = G90 กับ G91 อยู่บรรทัดเดียว ให้ใช้แบบเดียว'],
+['g','Error <code>E113</code> เกิดจากอะไร',['ไม่ได้ตั้งความเร็ว (feed rate) F','อักขระคำสั่งผิด','แขนยังทำงานอยู่','ระยะเกิน 2 เท่าของรัศมี'],'E113 = ไม่ได้ตั้ง F ให้ใส่ F ก่อน'],
+['g','สั่ง <code>M20 G90 G00 X400 Y0 Z150</code> แล้วขึ้น <code>E118</code> หมายถึงอะไร',['พิกัดอยู่นอกพื้นที่ทำงานของแขน','ลืมใส่ F','ยังไม่ได้ M21','สายหลุด'],'E118 = พิกัดนอกพื้นที่ทำงาน (X400 ไกลเกินที่แขนเอื้อมถึง)'],
+['g','แขนขึ้น <code>E108</code> (Alarm lock) ต้องแก้อย่างไร',['ส่ง <code>$h</code> เพื่อ Homing','ส่ง <code>M3 S0</code>','ส่ง <code>G04</code>','ถอดสายไฟทันที'],'E108 = แขนถูกล็อก ต้อง Homing ด้วย $h'],
+['g','แขนชน soft limit (<code>A102</code>) ควรแก้อย่างไร',['ขยับกลับในทิศตรงข้าม','ปิด-เปิดเครื่องทันที','ส่ง $$','เปลี่ยนเป็น M21'],'A102 soft limit ให้ขยับกลับทิศตรงข้าม (ส่วน A101 hard limit ต้องปิด-เปิดเครื่องแล้ว Homing)'],
+['g','จุดต้นและจุดปลายอยู่ในพื้นที่ทำงาน แต่สั่ง G01 (MOVL) แล้วไปไม่ได้ เพราะอะไร',['เส้นตรงระหว่างสองจุดหลุดพื้นที่ทำงาน ให้ใช้ G00 แทน','ลืม Homing','ความเร็วสูงไป','ใช้ G90 ผิด'],'MOVL ต้องเดินตามเส้นตรง ถ้าเส้นตรงนั้นผ่านจุดที่แขนเอื้อมไม่ถึงจะไปไม่ได้ ใช้ G00/MOVJ แทน'],
+['i','บอร์ด IDX-485 ใช้ชิปใด',['ESP32-C5 (RISC-V)','ESP32-S3','Arduino Uno (ATmega328)','STM32'],'IDX-485 = ESP32-C5 RISC-V 240MHz มี WiFi 6 (2.4/5GHz)'],
+['i','คอร์สกำหนดให้ติดตั้ง esp32 board package เวอร์ชันใด',['3.3.1','2.0.0','1.0.6','เวอร์ชันล่าสุดเสมอ'],'esp32 by Espressif Systems เวอร์ชัน 3.3.1'],
+['i','ต้องใส่ URL อะไรใน Additional Boards Manager URLs',['https://espressif.github.io/arduino-esp32/package_esp32_index.json','https://arduino.cc/esp32','https://github.com/inexglobal','https://www.wlkata.com'],'URL นี้ทำให้ Boards Manager ค้นเจอ esp32 by Espressif Systems'],
+['i','LED บนบอร์ด IDX-485 (GPIO8, 9, 10) เป็น Active-Low คำสั่ง <code>digitalWrite(10, LOW)</code> ทำให้',['LED ติด','LED ดับ','LED กะพริบ','บอร์ดรีเซ็ต'],'Active-Low คือ LOW = ติด, HIGH = ดับ'],
+['i','RGB LED (WS2812) บน IDX-485 ต่ออยู่ที่ขาใด',['GPIO27','GPIO8','GPIO0','GPIO43'],'RGB อยู่ที่ GPIO27 ใช้ไลบรารี Adafruit NeoPixel'],
+['i','ไลบรารีที่ใช้ควบคุม RGB LED บน IDX-485 คือ',['Adafruit NeoPixel','Mirobot.h','MessageParser','LVGL'],'Adafruit_NeoPixel pixels(1, 27, NEO_GRB + NEO_KHZ800);'],
+['i','RS-485 ของบอร์ด IDX-485 ใช้พอร์ตและขาใด',['Serial2, RX = GPIO4, TX = GPIO5','Serial1, RX = 43, TX = 44','Serial, RX = 0, TX = 1','Serial2, RX = 27, TX = 8'],'IDX-485: Serial2 RX4 TX5 (ส่วนจอ HMI-485 ใช้ Serial1 RX43 TX44)'],
+['i','ไฟเลี้ยงที่ต่อเข้าบอร์ด IDX-485 คือ',['ไฟบ้าน AC 220–240V','DC 3.3V','แบตเตอรี่ 9V','USB อย่างเดียว'],'มี Hi-Link แปลงเป็น 5V 2A และ 12V 0.83A จึงต้องต่อสายอย่างระวัง ใส่กล่องปิด ตรวจ L/N'],
+['i','ไฟ 12V จากบอร์ด IDX-485 นำไปใช้อะไรได้',['จ่ายไฟให้จอ HMI-485','ชาร์จมือถือ','ขับแขน Mirobot','ใช้แทนสาย RS-485'],'IDX-485 จ่าย +12V ให้ HMI-485 ได้ (จอรับไฟ 7–36V)'],
+['i','<code>pinMode(1, INPUT_PULLUP)</code> ตอนไม่กดปุ่ม <code>digitalRead(1)</code> ได้ค่าใด',['HIGH (1)','LOW (0)','ค่าสุ่ม','255'],'Pull-up ดึงขาไว้ที่ HIGH เมื่อกดปุ่มขาจะต่อลงกราวด์เป็น LOW'],
+['i','ปุ่ม Verify ใน Arduino IDE ทำอะไร',['คอมไพล์ตรวจโค้ด ไม่อัปโหลด','อัปโหลดลงบอร์ด','เปิด Serial Monitor','ติดตั้งไลบรารี'],'Verify = คอมไพล์อย่างเดียว ส่วน Upload = คอมไพล์แล้วส่งลงบอร์ด'],
+['i','ไลบรารีที่ใช้สั่งแขน Mirobot จาก IDX-485 ผ่าน RS-485 คือ',['Mirobot.h (คลาส RS485_Mirobot)','Adafruit NeoPixel','Servo.h','WiFi.h'],'RS485_Mirobot myrobot; myrobot.rs485Init(); แล้วใช้ movePose(), pump(), getStatus() ฯลฯ'],
+['i','ในไลบรารี Mirobot.h ค่า MOVJ, MOVL, JUMP คือเท่าไร',['1, 2, 3','0, 1, 2','2, 1, 3','3, 2, 1'],'MOVJ 1, MOVL 2, JUMP 3 (ABS 1, INC 0)'],
+['h','จอ HMI-485 มีขนาดและความละเอียดเท่าไร',['4.3 นิ้ว 800×480 จอสัมผัส','7 นิ้ว 1024×600','3.5 นิ้ว 480×320','5 นิ้ว 1280×720'],'4.3" 800×480 capacitive touch 5 จุด'],
+['h','จอ HMI-485 ใช้ชิปใด',['ESP32-S3 (Flash 16MB, PSRAM 8MB)','ESP32-C5','ATmega2560','RP2040'],'ESP32-S3-WROOM-1-N16R8: N16 = Flash 16MB, R8 = PSRAM 8MB'],
+['h','ใน Arduino IDE ต้องเลือก Board ใดสำหรับจอ HMI-485',['ESP32S3 Dev Module','ESP32C5 Dev Module','Arduino Uno','ESP32 Wrover'],'Board: ESP32S3 Dev Module, USB CDC On Boot: Enabled, Flash 16MB, PSRAM: OPI PSRAM'],
+['h','ค่า PSRAM ที่ต้องตั้งสำหรับจอ HMI-485',['OPI PSRAM','Disabled','QSPI PSRAM','ไม่ต้องตั้ง'],'PSRAM ต้องเป็น OPI PSRAM ไม่อย่างนั้นจอจะทำงานผิดพลาด'],
+['h','สร้างโปรเจกต์ใหม่ใน EEZ Studio ต้องเลือกแบบใด',['LVGL with EEZ Flow, LVGL 8.x','LVGL 9.x','Dashboard','EEZ GUI Lite'],'คอร์สกำหนด LVGL 8.x เท่านั้น'],
+['h','ใน Settings → Build ของ EEZ Studio ต้องตั้ง LVGL include เป็นอะไร',['<code>lvgl.h</code>','<code>lvgl/lvgl.h</code>','<code>ui.h</code>','<code>Arduino.h</code>'],'LVGL include = lvgl.h และ Destination folder = src\\ui'],
+['h','กด Build ใน EEZ Studio แล้วไฟล์โค้ดหน้าจอจะไปอยู่ที่โฟลเดอร์ใด',['<code>src/ui</code> ข้างไฟล์ .ino','<code>Documents</code>','<code>libraries</code>','ในตัวโปรแกรม EEZ'],'Destination folder = src\\ui ข้างไฟล์ .ino แล้วอัปโหลดผ่าน Arduino IDE'],
+['h','ตัวแปรใน EEZ Studio ที่โค้ด Arduino อ่าน/เขียนได้ ต้องตั้งแบบใด',['ติ๊ก Native แล้วเขียนฟังก์ชัน get/set ใน vars.c','ตั้งเป็น Local variable','ตั้งเป็น Persistent','ไม่ต้องตั้งอะไร'],'Global variable แบบ Native ต้องมี get_var_xxx() / set_var_xxx() ใน vars.c'],
+['h','ในโค้ด Arduino ของจอ ต้องเรียกฟังก์ชันใดเป็นระยะเพื่อให้หน้าจออัปเดต',['<code>ui_tick()</code>','<code>ui_init()</code>','<code>delay()</code>','<code>Serial.flush()</code>'],'ui_init() เรียกครั้งเดียวตอนเริ่ม ส่วน ui_tick() เรียกซ้ำใน loop()'],
+['h','อ่านค่าตัวแปร Native ชื่อ <code>count</code> จากหน้าจอในโค้ด Arduino ใช้คำสั่งใด',['<code>get_var_count()</code>','<code>count.read()</code>','<code>lv_get(count)</code>','<code>Serial.read(count)</code>'],'อ่านด้วย get_var_count() เขียนด้วย set_var_count(ค่า)'],
+['h','อยากให้กดปุ่มบนจอแล้วตัวแปรเปลี่ยนค่า ใน EEZ Studio ต้องทำอย่างไร',['ตั้ง Event ของปุ่ม (เช่น PRESSED) เป็น Flow แล้วต่อ Action SetVariable','เขียนใน vars.h','ตั้ง Text เป็นชื่อตัวแปร','เปลี่ยนสีปุ่ม'],'ปุ่ม: Event PRESSED/CLICKED (Flow) → Action SetVariable'],
+['h','ทำหน้า Startup ให้เปลี่ยนไปหน้า Main เองหลัง 2 วินาที ใช้อะไร',['Page Event SCREEN_LOADED + Action Change Screen (Delay 2000)','ปุ่ม CLICKED','ตัวแปร Native','Switch'],'SCREEN_LOADED (Flow) → LVGL Change Screen: Screen=Main, Delay=2000'],
+['h','Label ที่แสดง "Count = 5" ตามตัวแปร count ต้องตั้ง Text อย่างไร',['Expression <code>String.format("Count = %d", count)</code>','พิมพ์ข้อความ Count = count','ตั้ง Event','ใส่ใน vars.c'],'ตั้ง Text เป็นแบบ Expression และกำหนด Preview value ได้'],
+['h','ผูกสวิตช์บนจอกับตัวแปร ต้องตั้งที่ส่วนใด',['STATES → Checked เปลี่ยนเป็น Assignable แล้วใส่ชื่อตัวแปร','STYLE → Font','Events → PRESSED','Flags → Hidden'],'Switch: STATES → Checked = Assignable ผูกตัวแปร เช่น flag_mode'],
+['h','RS-485 ของจอ HMI-485 ใช้พอร์ตและขาใด',['Serial1, RX = 43, TX = 44','Serial2, RX = 4, TX = 5','Serial, RX = 0, TX = 1','Serial1, RX = 27, TX = 8'],'HMI-485: Serial1 RX43 TX44'],
+['h','จอ HMI-485 รับไฟเลี้ยงช่วงใด',['7–36V DC','220V AC','3.3V DC เท่านั้น','5V DC เท่านั้น'],'ไฟเลี้ยง 7~36V DC (หรือ USB-C ตอนโปรแกรม)'],
+['h','เอาต์พุต DO0/DO1 ของจอ HMI-485 เป็นแบบใด',['Open-drain (NPN) 5–36V สูงสุด 450mA ต่อช่อง','Push-pull 3.3V 20mA','รีเลย์ 220V','Analog 0–10V'],'ต่อโหลดด้านหนึ่งเข้าไฟ + อีกด้านเข้าขา DO'],
+['h','I/O ของจอ HMI-485 ควบคุมผ่านชิปใด',['CH422G (I/O expander)','CH340','WS2812','Hi-Link'],'CH422G ใช้ร่วมกับจอ จึงตอบสนองไม่เร็วมาก เอาต์พุตเป็น active-low'],
+['h','กดปุ่ม BOOT ค้างไว้ตอนเปิดเครื่องจอ HMI-485 จะเข้าโหมดใด',['โหมดลงเฟิร์มแวร์ (burn firmware)','โหมดประหยัดไฟ','โหมดทดสอบสัมผัส','รีเซ็ตค่าโรงงาน'],'BOOT ค้างตอนเปิด = โหมด burn firmware (ใช้เมื่ออัปโหลดไม่ได้)'],
+['r','RS-485 ส่งสัญญาณแบบใด',['Differential ใช้สายคู่ A(+) / B(−)','สายเดียวเทียบกราวด์','ไร้สาย','แสงผ่านไฟเบอร์'],'สัญญาณแบบผลต่างบนสายคู่ ทนสัญญาณรบกวน'],
+['r','RS-485 ส่งได้ไกลประมาณเท่าไร',['ประมาณ 1,200 เมตร','ประมาณ 1 เมตร','ประมาณ 15 เมตร','ไม่จำกัด'],'ราว 1200 m ต่อพ่วงแบบบัส'],
+['r','ต่ออุปกรณ์หลายตัวบน RS-485 แบบใด',['แบบบัส: ทุกตัวต่อสาย A และ B เส้นเดียวกัน','แบบดาว ต้องมีฮับ','ต่อได้แค่ 2 ตัว','ต่อผ่าน WiFi'],'ทุกอุปกรณ์อยู่บนสายคู่เดียวกัน แยกกันด้วย address'],
+['r','รูปแบบคำสั่งที่ส่งถึง Mirobot ผ่าน RS-485 คือ',['<code>@&lt;address&gt;&lt;คำสั่ง&gt;</code> เช่น <code>@01$H</code>','<code>&lt;คำสั่ง&gt;@&lt;address&gt;</code>','<code>#01$H</code>','<code>01:$H</code>'],'ขึ้นต้นด้วย @ ตามด้วย address 2 หลัก แล้วจึงเป็น G-code'],
+['r','<code>@01%</code> ทำอะไร',['หยุดฉุกเฉิน / ยกเลิก ที่แขน 01','Homing แขน 01','หยุดชั่วคราว','ทำต่อ'],'@01% หยุดฉุกเฉิน, @01! หยุดชั่วคราว (feed hold), @01~ ทำต่อ'],
+['r','<code>@01!</code> และ <code>@01~</code> คืออะไร',['! หยุดชั่วคราว / ~ ทำงานต่อ','! Homing / ~ หยุดฉุกเฉิน','! เปิดปั๊ม / ~ ปิดปั๊ม','! ถามสถานะ / ~ ล้าง error'],'feed hold และ resume'],
+['r','<code>@01O111=test</code> ทำอะไร',['สั่งแขน 01 รันไฟล์ test.gcode ที่เก็บในกล่อง','ตั้ง address เป็น 111','ส่งข้อความ test ไปจอ','ลบไฟล์ test'],'O111=ชื่อไฟล์ = รันไฟล์ในกล่อง (ไลบรารีใช้ runFile("test"))'],
+['r','ตั้งกล่อง Mirobot เป็น RS-485 แล้ว ค่าเริ่มต้นของ Address และ Baud คือ',['Address 01, Baud 115200','Address 99, Baud 9600','Address 00, Baud 57600','Address 01, Baud 9600'],'เมนู Com → 1.RS485 → OK ค่าเริ่มต้น Addr 01, 115200'],
+['r','การต่อสาย RS-485 ระหว่างบอร์ด IDX-485 กับอะแดปเตอร์ข้อใดถูก',['+A ↔ 485+ และ −B ↔ 485−','+A ↔ 485− และ −B ↔ 485+','+A ↔ GND','ต่อแค่สายเดียว'],'A ต่อ A, B ต่อ B (+A ↔ 485+ สายแดง, −B ↔ 485− สายดำ)'],
+['r','ใน Mirobot.h ฟังก์ชัน <code>getStatus()</code> คืนค่า <code>1</code> หมายถึง',['Idle (ว่าง พร้อมรับคำสั่ง)','Alarm','Run','Offline'],'Offline 0, Idle 1, Alarm 2, Homing 3, Busy 4, Run 5'],
+['r','ใน Mirobot.h ฟังก์ชัน <code>getStatus()</code> คืนค่า <code>2</code> หมายถึง',['Alarm','Idle','Homing','Busy'],'Offline 0, Idle 1, Alarm 2, Homing 3, Busy 4, Run 5'],
+['r','บอร์ด IDX-485 จะคุยกับจอ HMI-485 ในตัวอย่างคอร์ส ใช้คำสั่งใด',['<code>HMI485.rs485Init(99, 115200);</code>','<code>HMI485.rs485Init(1, 9600);</code>','<code>Serial.begin(99);</code>','<code>WiFi.begin(99);</code>'],'ตั้ง address 99 ให้ตรงกับจอ ข้อความจะขึ้นต้นด้วย @99'],
+['r','ข้อความ <code>@03o131?</code> หมายถึงอะไร',['ถามค่า (query) คำสั่ง o131 ที่อุปกรณ์ 03','ตั้งค่า o131 = 3','Homing อุปกรณ์ 03','ลบอุปกรณ์ 03'],'ลงท้ายด้วย ? = ถาม ส่วน @05o132=330,12 คือส่งค่า 330,12'],
+['r','จอตัวอย่าง HMI485-GUI-Protocol ตอบกลับบอร์ดในรูปแบบใด',['<code>&lt;flag_mode&gt;,&lt;count&gt;,&lt;flag_reset&gt;ok</code>','<code>OK</code> อย่างเดียว','<code>@99ack</code>','ไม่ตอบ'],'ค่าคั่นด้วย , แล้วลงท้าย ok บอร์ดอ่านด้วย getResponse(\',\', values, 3)'],
+['r','<code>sendMsg("o131=123", OFF)</code> ต่างจาก <code>sendMsg("o131=123", ON)</code> อย่างไร',['OFF ไม่รอคำตอบ / ON รอคำตอบ','OFF ปิดจอ / ON เปิดจอ','OFF ส่งช้า / ON ส่งเร็ว','เหมือนกัน'],'พารามิเตอร์ที่สองบอกว่าจะรอคำตอบจากปลายทางหรือไม่'],
+['r','อะแดปเตอร์ USB2RS485 ในคอร์สใช้ชิปใด และมีอะไรช่วยเรื่องสายยาว',['CH340E และมีตัวต้านทานปลายสาย 120Ω','CP2102 และฟิวส์','FTDI และรีเลย์','ESP32 และ WiFi'],'มีสวิตช์ PUPD และ terminator 120Ω'],
+['r','โปรแกรมบนคอมที่คอร์สใช้ทดสอบรับส่งข้อความ RS-485',['XCOM V2.6','EEZ Studio','WLKATA Studio','Arduino Serial Plotter'],'XCOM: เลือก COM, 115200, Open (เปลี่ยนภาษาเป็นอังกฤษได้ในเมนูตั้งค่า)'],
+['r','RS-485 ของอะแดปเตอร์ในคอร์สทำงานแบบใด',['Half-Duplex (ผลัดกันส่งทีละฝั่ง)','Full-Duplex ส่งพร้อมกันสองทาง','ส่งทางเดียวเท่านั้น','ไร้สาย'],'Half-Duplex จึงต้องมีตัวสั่งงาน (master) คนเดียวที่เริ่มพูดบนบัส'],
+['r','บอร์ด IDX-485 รองรับโปรโตคอลอุตสาหกรรมใดผ่าน RS-485',['Modbus RTU','HDMI','Bluetooth Mesh','USB-PD'],'คู่มือ: RS-485 แบบแยกกราวด์ (Isolated RS-485 / MODBUS) เหมาะกับการสอน Modbus RTU'],
+['r','การเดินสาย RS-485 ที่แนะนำคือแบบใด',['เส้นตรงต่อพ่วง (Linear Bus / Daisy-chain) หลีกเลี่ยงสายกิ่งยาว','แบบดาว แยกสายจากจุดกลาง','ขดสายเป็นวงกลม','สายกิ่งยาว ๆ ทุกตัว'],'สายกิ่ง (stub) ยาวทำให้สัญญาณสะท้อน โดยเฉพาะที่ความเร็วสูง'],
+['i','ESP32-C5 บนบอร์ด IDX-485 มีขาอินพุต/เอาต์พุตดิจิทัลกี่ขา',['22 ขา (GPIO0–15 และ GPIO23–28)','14 ขา','40 ขา','8 ขา'],'I/O 22 ขา รวมขาอินพุตแอนะล็อก 6 ขา'],
+['i','ESP32-C5 มีขาอินพุตแอนะล็อก (ADC) กี่ขา',['6 ขา (ADC1_CH0–CH5)','2 ขา','12 ขา','ไม่มีเลย'],'อินพุตแอนะล็อก 6 ขา รับแรงดัน 0–3.3V'],
+['i','ADC ของ ESP32-C5 มีความละเอียดเท่าไร',['12 บิต (ค่า 0–4095)','8 บิต (0–255)','10 บิต (0–1023)','16 บิต'],'ความละเอียด 12 บิต ค่าที่อ่านได้ไม่ใช่โวลต์โดยตรง'],
+['i','ขา I/O ของ IDX-485 รับแรงดันได้เท่าไร',['0–3.3V','0–5V','0–12V','0–24V'],'Digital I/O และ Analog Input ระดับ 3.3V ห้ามป้อน 5V เข้าขาตรง ๆ'],
+['i','IDX-485 รองรับ WiFi แบบใด',['WiFi 6 ทั้งย่าน 2.4 GHz และ 5 GHz','WiFi 4 เฉพาะ 2.4 GHz','ไม่มี WiFi','WiFi 7 ย่าน 6 GHz'],'จุดเด่นของ ESP32-C5 คือ WiFi 6 แบบ dual-band'],
+['i','ESP32-C5 รองรับ Bluetooth แบบใด',['Bluetooth LE 5 (Bluetooth Low Energy)','Bluetooth Classic 2.0 เท่านั้น','ไม่มี Bluetooth','Bluetooth 1.0'],'ตามสเปกของ Espressif: ESP32-C5 มี Bluetooth LE 5 และรองรับ 802.15.4 (Zigbee/Thread) ด้วย'],
+['i','ซีพียูของ ESP32-C5 เป็นแบบใด',['RISC-V 32 บิต ความถี่สูงสุด 240 MHz','ARM Cortex-M0 48 MHz','AVR 8 บิต 16 MHz','Xtensa 2 คอร์'],'โมดูล ESP32-C5-WROOM-1: RISC-V 240 MHz, SRAM 384 KB'],
+['i','ESP32-C5 มีบัสสื่อสารกี่ชุด',['I2C 1 ชุด, SPI 2 ชุด, UART 2 ชุด','I2C 3 ชุด, SPI 0, UART 1','ไม่มี I2C','UART 8 ชุด'],'คู่มือบทที่ 6: I2C 1 ชุด, SPI และ UART อย่างละ 2 ชุด'],
+['i','พอร์ต JST บน IDX-485 มีขาใดบ้าง',['A5, ขา 6, A0, ขา 1','D0, D1, A0, A1','GPIO4, GPIO5','TX, RX, 5V, GND'],'JST สำหรับ Digital/Analog I/O: A5, 6, A0, 1'],
+['i','IDX-485 มี LED แสดงสถานะของพอร์ตใดบ้าง',['0, 8, 9, 10, 23 และ 24','1 ถึง 6','4 และ 5','27 อย่างเดียว'],'LED บอกสถานะพอร์ต 0, 8, 9, 10, 23, 24'],
+['i','ขั้วเอาต์พุต 10 / 9 / 8 บน IDX-485 (ผ่านทรานซิสเตอร์ BC337) เป็นเอาต์พุตแบบใด',['NPN แบบ sink (จมกระแส) ต่อโหลดกับ +12V','PNP แบบ source','รีเลย์ 220V','แอนะล็อก 0–10V'],'แผ่น Wiring: NPN OUTPUT (sink type) โหลดต่อระหว่าง +12V กับขาเอาต์พุต'],
+['i','ขั้วอินพุต 0 / 23 / 24 บน IDX-485 ผ่านอุปกรณ์ใดเพื่อแยกไฟ',['ออปโตคัปเปลอร์ (PC814) รองรับเซนเซอร์ NPN/PNP และสวิตช์','รีเลย์','ตัวเก็บประจุอย่างเดียว','ต่อตรงเข้า ESP32'],'แผ่น Wiring มีทั้ง PNP input, NPN input (มี pull-up ภายนอก), สวิตช์ active high/low'],
+['i','บอร์ด ESP32-C5 บน IDX-485 มีพอร์ต USB-C กี่ช่อง',['2 ช่อง (UART และ USB)','1 ช่อง','3 ช่อง','ไม่มี'],'ช่อง UART ใช้วงจรแปลง USB-UART ช่อง USB ต่อกับ USB ในตัวซีพียู ใช้อัปโหลดได้ทั้งคู่'],
+['i','บอร์ด IDX-485 เขียนโปรแกรมได้ด้วยเครื่องมือใด',['Arduino IDE, ESP-IDF และ MicroPython','Scratch อย่างเดียว','Excel','WLKATA Studio'],'คู่มือ: เขียนโค้ดได้ด้วย Arduino IDE, ESP-IDF จาก Espressif และ MicroPython'],
+['i','ปุ่ม BOOT บนบอร์ด ESP32-C5 ใช้ทำอะไร',['เข้าโหมดดาวน์โหลดเฟิร์มแวร์','เปิด WiFi','สั่งแขน Homing','ปิดไฟ AC'],'BOOT = โหมดดาวน์โหลดเฟิร์มแวร์, RESET = เริ่มทำงานใหม่'],
+['i','ดูหมายเลขพอร์ต COM ของบอร์ดใน Windows ได้ที่ใด',['Device Manager → Ports (COM & LPT)','Control Panel → Sound','Task Manager','File Explorer'],'ต้องใช้สาย USB-C ที่รับส่งข้อมูลได้ (บางสายชาร์จได้อย่างเดียว)'],
+['h','HMI ย่อมาจากอะไร',['Human-Machine Interface','High Memory Input','Home Media Internet','Hardware Monitor IC'],'ส่วนต่อประสานระหว่างมนุษย์กับเครื่องจักร'],
+['h','หน้าที่หลักของ HMI คือข้อใด',['แสดงผลสถานะเครื่องจักร และรับคำสั่งจากผู้ใช้','ขับมอเตอร์โดยตรง','จ่ายไฟให้เครื่องจักร','เก็บไฟล์ G-code อย่างเดียว'],'HMI: Visualization (แสดงผล) + Control (รับคำสั่ง)'],
+['h','จอ HMI-485 มีอินพุตดิจิทัลและเอาต์พุตดิจิทัลอย่างละกี่ช่อง',['DI 2 ช่อง (DI0, DI1) และ DO 2 ช่อง (DO0, DO1)','DI 4 / DO 4','DI 8 / DO 8','ไม่มี I/O'],'I/O แยกสัญญาณด้วยออปโตคัปเปลอร์'],
+['h','จอ HMI-485 รองรับการสื่อสารไร้สายแบบใด',['WiFi 2.4 GHz + Bluetooth LE 5','WiFi 6 ย่าน 5 GHz','ไม่มีไร้สาย','4G LTE'],'ESP32-S3: WiFi 2.4 GHz และ Bluetooth 5 (LE)'],
+['h','จอ HMI-485 มีพอร์ตอะไรบ้าง',['USB-C, ช่อง TF (MicroSD), I2C, RS485 และ CAN','HDMI และ VGA','Ethernet และ PoE','ไม่มีพอร์ต'],'ตัวต้านทานปลายสาย RS485/CAN เลือกเปิด/ปิดได้ ค่าเริ่มต้นปิด'],
+['h','จอสัมผัสของ HMI-485 แตะพร้อมกันได้กี่จุด และแสดงได้กี่สี',['5 จุด, 65K สี','1 จุด, 256 สี','10 จุด, 16 ล้านสี','2 จุด, ขาวดำ'],'Capacitive touch 5 จุด, 65K สี'],
+['h','อินพุต DI ของจอ HMI-485 ถ้าต่อ DI COM เข้าขั้วบวก จะใช้กับเซนเซอร์แบบใด',['NPN (Low Active)','PNP (High Active)','แอนะล็อก','ใช้ไม่ได้'],'DI COM ต่อบวก → Low Active (NPN) · DI COM ต่อลบ → High Active (PNP)'],
+['m','กล่อง Mirobot (Multifunctional Extender Box) มีขา I/O อะไรบ้าง',['A0, A1, D0, D1 (ระดับ 3.3V)','D0–D13 และ A0–A5','GPIO4, GPIO5','DI0, DI1, DO0, DO1'],'I/O 4 ขา: แอนะล็อก 2 (A0, A1) ดิจิทัล 2 (D0, D1)'],
+['m','กล่อง Mirobot มีขาดิจิทัล (D) กี่ขา และขาแอนะล็อก (A) กี่ขา',['D 2 ขา และ A 2 ขา','D 4 ขา และ A 0 ขา','D 6 ขา และ A 6 ขา','D 1 ขา และ A 1 ขา'],'D0, D1 และ A0, A1'],
+['m','คำสั่ง <code>o130,0,0,0,0</code> ที่กล่อง Mirobot ใช้ทำอะไร',['ตั้งโหมดของขา A0, A1, D0, D1 (0 DI, 1 DO, 2 AI, 3 PWM)','อ่านค่าเซนเซอร์','รันไฟล์','Homing'],'o130 ตั้งโหมด · o131? อ่าน · o132 เปิด trigger · o134 ผูกไฟล์กับขา'],
+['m','เซนเซอร์ photoelectric เสียบที่ D0 เมื่อมีวัตถุบังจะอ่านได้ค่าใด',['0','1','255','ค่าสุ่ม'],'มีของบัง → อ่านได้ 0 (ระยะตรวจจับ 5–30 ซม. ไฟ 3.3V)'],
+['m','กล่อง Mirobot ต่อบน RS-485 ได้สูงสุดกี่ตัว และมีหน่วยความจำเท่าไร',['99 ตัว, หน่วยความจำ 8MB + TF card ≤ 32GB','2 ตัว, 1MB','255 ตัว, ไม่มีหน่วยความจำ','10 ตัว, 64GB'],'กล่องมีจอ OLED 128×64 หน่วยความจำ 8MB และช่อง TF card'],
+['m','Servo Gripper ต้องเสียบที่ช่องใดของกล่อง',['ช่อง PWM','ช่อง RS-485','ช่อง USB-B','ช่อง Limit switch'],'Servo gripper เสียบช่อง PWM ส่วนชุดลมเสียบช่อง PUMP'],
+['c','โค้ดนี้ทำอะไร (บอร์ด IDX-485)'+L('pinMode(10, OUTPUT);\n// loop\ndigitalWrite(10, LOW);  delay(1000);\ndigitalWrite(10, HIGH); delay(1000);'),['LED ที่ขา 10 กะพริบ ติด 1 วินาที ดับ 1 วินาที','LED ติดค้างตลอด','อ่านค่าปุ่มที่ขา 10','ส่งข้อความทาง RS-485'],'LED เป็น Active-Low: LOW = ติด, HIGH = ดับ สลับทุก 1000 ms'],
+['c','โค้ดนี้ทำอะไร'+L('pinMode(1, INPUT_PULLUP);\npinMode(10, OUTPUT);\n// loop\ndigitalWrite(10, digitalRead(1));'),['กดปุ่มที่ขา 1 แล้ว LED ขา 10 ติด ปล่อยแล้วดับ','LED กะพริบเอง','กดปุ่มแล้ว LED ดับ ปล่อยแล้วติด','บอร์ดรีเซ็ตเมื่อกดปุ่ม'],'กดปุ่ม → อ่านได้ LOW → เขียน LOW ให้ LED (Active-Low) → ติด'],
+['c','โค้ดนี้ทำให้เกิดอะไร'+L('for (int i = 0; i <= 255; i += 5) {\n  analogWrite(6, i);  delay(20);\n}\nfor (int i = 255; i >= 0; i -= 5) {\n  analogWrite(6, i);  delay(20);\n}'),['ความสว่างที่ขา 6 ค่อย ๆ เพิ่มแล้วค่อย ๆ ลด (PWM)','LED ขา 6 กะพริบเร็ว ๆ','อ่านค่าแอนะล็อกจากขา 6','มอเตอร์หมุน 255 รอบ'],'analogWrite ส่ง PWM 0–255 ไล่ขึ้นทีละ 5 แล้วไล่ลง'],
+['c','โค้ดนี้ทำอะไร'+L('Serial.begin(115200);\n// loop\nint x = analogRead(A0);\nSerial.print("A0: ");\nSerial.println(x);\ndelay(100);'),['อ่านค่าแอนะล็อกที่ขา A0 แล้วแสดงใน Serial Monitor ทุก 100 ms','เขียนค่า 115200 ลงขา A0','ส่งค่า A0 ไปที่แขน','กะพริบ LED ที่ขา A0'],'ค่าที่ได้เป็นตัวเลขจาก ADC ไม่ใช่โวลต์โดยตรง Serial Monitor ต้องตั้ง 115200 ให้ตรง'],
+['c','โค้ดนี้ทำให้ LED RGB บนบอร์ดเป็นสีอะไร'+L('Adafruit_NeoPixel pixels(1, 27, NEO_GRB + NEO_KHZ800);\n// ...\npixels.setPixelColor(0, pixels.Color(255, 0, 0));\npixels.show();'),['สีแดง','สีเขียว','สีน้ำเงิน','สีขาว'],'Color(R, G, B) = (255, 0, 0) คือแดงเต็ม และต้องเรียก show() จึงจะแสดง'],
+['c','ในโค้ด NeoPixel บรรทัด <code>pixels.setBrightness(10);</code> ทำอะไร',['ตั้งความสว่างของ LED ให้ต่ำ (ค่า 0–255)','ตั้งจำนวน LED เป็น 10 ดวง','หน่วงเวลา 10 ms','เลือกขา 10'],'setBrightness ปรับความสว่างรวม ค่าน้อย = หรี่'],
+['c','โค้ดนี้ทำอะไร'+L('Serial2.begin(115200, SERIAL_8N1, 4, 5);\n// loop\nif (Serial2.available()) {\n  String s = Serial2.readStringUntil(\'\\n\');\n  s.trim();\n  if (s == "LED ON") { digitalWrite(6, HIGH); Serial2.println("LED ON"); }\n}'),['รับข้อความทาง RS-485 ถ้าได้ "LED ON" จะเปิดขา 6 แล้วตอบกลับ','ส่งข้อความ LED ON ไปเรื่อย ๆ','อ่านปุ่มที่ขา 4','เปิด WiFi'],'ตัวอย่าง 6-1 Echo/สั่ง LED ผ่าน RS-485 ด้วย Serial2 ขา RX4 TX5'],
+['c','โค้ดใน setup() นี้ทำอะไร'+L('myrobot.rs485Init();\nwhile (myrobot.getStatus() != Idle &&\n       myrobot.getStatus() != Alarm);\nmyrobot.sendMsg("$H", OFF);\nwhile (myrobot.getStatus() != Idle);'),['รอจนแขนตอบ สั่ง Homing แล้วรอจน Homing เสร็จ','สั่งแขนหยุดฉุกเฉิน','รันไฟล์ data25','ตั้ง address แขนเป็น Idle'],'รอแขนพร้อม (Idle/Alarm) → ส่ง $H → วนรอจนสถานะกลับเป็น Idle'],
+['c','โค้ดใน loop() นี้ทำอะไร'+L('while (digitalRead(0)) {}\nwhile (digitalRead(0) == 0) { delay(250); }\nif (myrobot.getStatus() != Run)\n  myrobot.runFile("data25");'),['รอกดและปล่อยปุ่ม GPIO0 แล้วสั่งแขนรันไฟล์ data25 ถ้าแขนไม่ได้กำลังทำงาน','กะพริบ LED ขา 0','สั่งแขน Homing ทุก 250 ms','ลบไฟล์ data25'],'ตัวอย่าง 6-2: ปุ่ม INPUT_PULLUP กด = 0 รอปล่อยก่อนค่อยสั่ง เพื่อไม่ให้สั่งซ้ำ'],
+['c','โค้ดนี้ทำอะไรกับแขน'+L('arm.movePose(200, -90, 130, 0, 0, 0);\narm.movePose(200, -90, 71, 0, 0, 0, ABS, MOVL);\narm.pump(ON);'),['ไปเหนือบล็อกที่ (200, −90) แล้วลงตรง ๆ ไปที่ Z71 แล้วเปิดหัวดูด','ปล่อยบล็อก','หมุนข้อต่อ J1 ไป 200 องศา','Homing แล้วปิดปั๊ม'],'บรรทัดแรกใช้ค่าเริ่มต้น (ABS, MOVJ) บรรทัดที่สองเป็นเส้นตรง MOVL แล้ว pump(ON) = ดูด'],
+['c','G-code ชุดนี้ทำอะไร'+L('M20 G90 G01 X200 Y-90 Z71 F1000\nM3 S1000\nG04 P0.5\nM20 G90 G01 X200 Y-90 Z130 F2000'),['ลงไปแตะบล็อก เปิดดูด รอ 0.5 วินาที แล้วยกบล็อกขึ้น','ปล่อยบล็อกแล้วยกขึ้น','หมุนฐานไป 200 องศา','วาดวงกลม'],'G01 ลงเป็นเส้นตรง → M3 S1000 ดูด → G04 รอ → G01 ยกขึ้น'],
+['c','โค้ดฝั่งจอ HMI นี้ทำอะไร'+L('if (get_var_flag_reset() == 1) {\n  _count = 0;\n  set_var_flag_reset(0);\n}\nset_var_count(_count);'),['ถ้ากดปุ่ม Reset บนจอ ให้ตัวนับกลับเป็น 0 แล้วล้างค่าปุ่ม และอัปเดตค่าบนจอ','ปิดจอ','ส่งค่า count ไปที่แขน','ลบตัวแปร count'],'อ่านตัวแปรจากจอด้วย get_ เขียนกลับด้วย set_ (ตัวอย่างนับขึ้น/ลง + Reset)'],
+['c','บรรทัด <code>expander-&gt;digitalWrite(DO0, !var_do0);</code> ในโค้ดจอ ทำไมต้องมี <code>!</code>',['เพราะเอาต์พุตผ่าน CH422G เป็น active-low จึงต้องกลับค่า','เพื่อให้คอมไพล์เร็วขึ้น','เพื่อปิดจอ','เป็นการคอมเมนต์'],'! กลับค่า 0↔1 ให้ค่าตัวแปร 1 = เปิดเอาต์พุตจริง'],
+['c','โค้ดนี้ส่งอะไรออกไปบนสาย RS-485'+L('RS485_Mirobot HMI485;\nHMI485.rs485Init(99, 115200);\nHMI485.sendMsg("o131=5", ON);'),['<code>@99o131=5</code> แล้วรอคำตอบจากจอ','<code>@01o131=5</code> ไม่รอคำตอบ','<code>o131=99</code>','<code>@99$H</code>'],'ไลบรารีเติม @ + address ให้เอง ON = รอคำตอบ'],
+['c','<code>Serial.begin(115200);</code> หมายถึงอะไร',['เริ่มพอร์ตอนุกรมที่ความเร็ว 115200 bps (Serial Monitor ต้องตั้งให้ตรง)','หน่วงเวลา 115200 ms','ตั้งขา 115200 เป็นเอาต์พุต','เปิด WiFi ช่อง 115200'],'ถ้า Serial Monitor ตั้งความเร็วไม่ตรง จะเห็นตัวอักษรเพี้ยน'],
+["i", "ใน Arduino IDE โปรแกรมที่เราเขียนเรียกว่าอะไร", ["Sketch (สเก็ตช์)", "Project File", "Firmware Pack", "G-code"], "Arduino IDE เรียกโปรแกรมที่เขียนว่า Sketch หรือ \"สเก็ตช์\""],
+["i", "Sketchbook ใน Arduino IDE คืออะไร", ["โฟลเดอร์ที่ใช้จัดเก็บและจัดระเบียบ Sketch", "ไลบรารีสำหรับบอร์ด ESP32", "หน้าต่างแสดงกราฟ", "ไฟล์ตั้งค่าบอร์ด"], "Sketch คือชุดไฟล์โปรแกรม ส่วน Sketchbook คือโฟลเดอร์ที่ใช้เก็บ Sketch"],
+["i", "ถ้าจะอัปโหลดโค้ด จำเป็นต้องกด Verify ก่อนทุกครั้งหรือไม่", ["ไม่จำเป็น เพราะ Upload จะคอมไพล์ให้ก่อนอยู่แล้ว", "จำเป็น ไม่อย่างนั้นอัปโหลดไม่ได้", "ต้องกด Verify 2 ครั้ง", "ต้องเปิด Serial Monitor ก่อน"], "Upload คอมไพล์แล้วอัปโหลดในขั้นเดียว แต่ควรใช้ Verify ตรวจข้อผิดพลาดก่อน"],
+["i", "Boards Manager ใน Arduino IDE ใช้ทำอะไร", ["ค้นหา ติดตั้ง และจัดการ Board Package ของไมโครคอนโทรลเลอร์", "ติดตั้งไลบรารีอย่าง Adafruit NeoPixel", "แสดงข้อมูลเป็นกราฟ", "เลือกพอร์ต COM"], "Board Package เช่น esp32 by Espressif Systems ติดตั้งผ่าน Boards Manager"],
+["i", "Library Manager ใน Arduino IDE ใช้ทำอะไร", ["ค้นหา ติดตั้ง และจัดการไลบรารีที่ใช้ร่วมกับ Sketch", "ติดตั้ง Board Package", "อัปโหลดโค้ดลงบอร์ด", "จัดรูปแบบโค้ด"], "ไลบรารี Adafruit NeoPixel ติดตั้งผ่าน Library Manager"],
+["i", "Serial Plotter ต่างจาก Serial Monitor อย่างไร", ["Serial Plotter แสดงข้อมูลตัวเลขจากพอร์ตอนุกรมเป็นกราฟ", "Serial Plotter ใช้อัปโหลดโค้ด", "Serial Plotter ใช้พิมพ์โค้ด", "Serial Plotter ใช้ติดตั้งไลบรารี"], "Serial Monitor รับ-ส่งข้อความ ส่วน Serial Plotter วาดตัวเลขเป็นกราฟ"],
+["i", "เมนู Sketch → Include Library ทำอะไร", ["แทรกคำสั่ง <code>#include</code> ของไลบรารีที่ติดตั้งไว้ลงในโค้ด", "ติดตั้งบอร์ดใหม่", "ลบไลบรารีทั้งหมด", "บีบอัดโปรเจกต์เป็น ZIP"], "Include Library เลือกไลบรารีที่ติดตั้งแล้วและแทรก #include ให้"],
+["i", "เมนู Sketch → Export Compiled Binary ใช้ทำอะไร", ["บันทึกไฟล์ภาษาเครื่องที่คอมไพล์แล้ว", "ส่งออกโค้ดเป็น PDF", "บันทึกเป็นไฟล์ G-code", "ส่งโค้ดไปที่ Arduino Cloud"], "Export Compiled Binary เก็บไฟล์ที่ผ่านการคอมไพล์ไว้ใช้ภายหลัง"],
+["i", "เมนู Tools → Archive Sketch ทำอะไร", ["บีบอัดไฟล์ Sketch ปัจจุบันเป็น ZIP สำหรับสำรองหรือส่งต่อ", "ลบ Sketch", "อัปโหลดไปยังบอร์ด", "เปิดไฟล์ล่าสุด"], "Archive Sketch ใช้สำรองหรือส่งโปรเจกต์ให้คนอื่น"],
+["i", "เมนู Sketch → Show Sketch Folder ทำอะไร", ["เปิด Explorer แสดงตำแหน่งเก็บไฟล์โปรเจกต์ปัจจุบัน", "สร้างโฟลเดอร์ใหม่", "แสดงรายชื่อบอร์ด", "เปิด Serial Monitor"], "ใช้ดูว่าไฟล์ .ino อยู่ที่โฟลเดอร์ไหนในเครื่อง"],
+["i", "คำสั่ง Auto Format ใน Arduino IDE ทำอะไร", ["จัดรูปแบบและระยะเยื้องของโค้ดให้อ่านง่าย", "แก้บั๊กให้อัตโนมัติ", "แปลงโค้ดเป็นภาษาไทย", "ลบคอมเมนต์ทั้งหมด"], "Auto Format จัดระยะเยื้องโค้ด อยู่ทั้งในเมนู Edit และ Tools"],
+["i", "ช่อง Additional Boards Manager URLs อยู่ในเมนูใด", ["File → Preferences", "Tools → Port", "Sketch → Upload", "Help → About"], "เปิด File > Preferences แล้วกรอก URL ของ esp32 ในช่องนี้"],
+["i", "ติดตั้ง Board Package ของ ESP32 สำเร็จแล้วจะเห็นข้อความใด", ["Platform esp32:esp32@3.3.1 installed", "Upload complete", "Library installed", "Done compiling"], "ข้อความนี้ยืนยันว่าติดตั้ง esp32 เวอร์ชัน 3.3.1 เรียบร้อย"],
+["i", "Autocompletion ใน Arduino IDE 2 ช่วยอะไร", ["เสนอชื่อฟังก์ชัน ตัวแปร และคำสั่งระหว่างพิมพ์ ลดการสะกดผิด", "อัปโหลดโค้ดเองอัตโนมัติ", "ต่อ WiFi ให้เอง", "แปลงโค้ดเป็น G-code"], "ควรเลือกบอร์ดให้ตรงกับโปรเจกต์ก่อนใช้ Autocompletion"],
+["i", "เมนู Tools → Port ใช้ทำอะไร", ["เลือกหมายเลขพอร์ตของคอมที่ใช้ติดต่อกับบอร์ด", "เลือกรุ่นบอร์ด", "เปิดไฟล์ตัวอย่าง", "ตั้งความสว่างจอ"], "Tools > Board เลือกรุ่นบอร์ด ส่วน Tools > Port เลือก COM ที่บอร์ดเสียบอยู่"],
+["i", "เมนู File → Examples ใช้ทำอะไร", ["เปิด Sketch ตัวอย่างที่มากับ Arduino IDE, Board Package หรือไลบรารี", "ดูวิดีโอสอน", "สร้างบอร์ดใหม่", "ส่งการบ้าน"], "Examples รวมโค้ดตัวอย่างจากทั้งตัว IDE บอร์ด และไลบรารีที่ติดตั้ง"],
+["i", "ในโค้ด Arduino ฟังก์ชัน <code>setup()</code> กับ <code>loop()</code> ต่างกันอย่างไร", ["setup() ทำงานครั้งเดียวตอนเริ่ม ส่วน loop() ทำงานวนซ้ำตลอด", "setup() วนซ้ำ ส่วน loop() ทำครั้งเดียว", "ทั้งสองทำงานครั้งเดียว", "loop() ใช้ได้เฉพาะบอร์ด ESP32"], "คอมเมนต์ในโค้ดตัวอย่าง: setup = run once, loop = run repeatedly"],
+["i", "ข้อใดถูกต้องเรื่องการต่อสายไฟ AC 220–240V ให้บอร์ด IDX-485", ["ให้ผู้มีความรู้ต่อ ตัดไฟก่อน ตรวจขั้ว L/N และติดตั้งในกล่องปิด", "นักเรียนต่อสายเปลือยเองได้เลย", "เสียบไฟไว้ระหว่างต่อสายได้", "ไม่ต้องมีฟิวส์"], "คู่มือบทที่ 3 เตือนว่าอาจเกิดไฟฟ้าช็อตหรือเพลิงไหม้ ห้ามนักเรียนต่อสายเปลือยโดยไม่มีผู้ควบคุม"],
+["c", "โค้ดนี้ทำให้ LED บนบอร์ด IDX-485 (Active-Low) ทำงานอย่างไร", ["LED ขา 8 → 9 → 10 ติดทีละดวง ดวงละ 1 วินาที แล้วดับหมด 1 วินาที", "LED ทั้ง 3 ดวงติดพร้อมกันตลอด", "LED ทั้ง 3 ดวงดับตลอด", "LED กะพริบเร็ว 10 ครั้งต่อวินาที"], "LOW = ติด จึงเห็นไฟวิ่ง 8 → 9 → 10 แล้วทุกดวงเป็น HIGH (ดับ) อีก 1 วินาที", "digitalWrite(8, LOW);  digitalWrite(9, HIGH); digitalWrite(10, HIGH); delay(1000);\ndigitalWrite(8, HIGH); digitalWrite(9, LOW);  digitalWrite(10, HIGH); delay(1000);\ndigitalWrite(8, HIGH); digitalWrite(9, HIGH); digitalWrite(10, LOW);  delay(1000);\ndigitalWrite(8, HIGH); digitalWrite(9, HIGH); digitalWrite(10, HIGH); delay(1000);"],
+["c", "โค้ดใน loop() นี้ทำให้ LED RGB แสดงผลอย่างไร", ["วนสีแดง → เขียว → น้ำเงิน → ขาว อย่างละ 1 วินาที", "ติดสีแดงค้างตลอด", "กะพริบสีขาวอย่างเดียว", "ดับตลอด เพราะไม่มี begin()"], "Color(R,G,B): (255,0,0) แดง, (0,255,0) เขียว, (0,0,255) น้ำเงิน, (255,255,255) ขาว", "pixels.setPixelColor(0, pixels.Color(255, 0, 0));     pixels.show(); delay(1000);\npixels.setPixelColor(0, pixels.Color(0, 255, 0));     pixels.show(); delay(1000);\npixels.setPixelColor(0, pixels.Color(0, 0, 255));     pixels.show(); delay(1000);\npixels.setPixelColor(0, pixels.Color(255, 255, 255)); pixels.show(); delay(1000);"],
+["c", "โค้ดใน setup() นี้ทำอะไรกับ LED RGB", ["เริ่มไลบรารี ตั้งความสว่าง 10 จาก 255 แล้วล้างสีให้ LED ดับ", "ตั้ง LED เป็นสีแดงสว่างสุด", "ตั้งจำนวน LED เป็น 10 ดวง", "สั่ง LED กะพริบ 10 ครั้ง"], "clear() ตั้งทุกดวงเป็นดับ และ show() ส่งค่าออกไปที่ LED จริง", "pixels.begin();\npixels.setBrightness(10);\npixels.clear();\npixels.show();"],
+["c", "ลูปนี้ส่งค่า PWM สุดท้ายออกไปที่ขา 6 เป็นค่าเท่าไร", ["250", "255", "0", "245"], "เงื่อนไขคือ i < 255 และเพิ่มทีละ 5 ค่าที่ส่งจึงเป็น 0, 5, 10, …, 250", "for (int i = 0; i < 255; i += 5) {\n  analogWrite(6, i);\n  delay(20);\n}"],
+["c", "โค้ดนี้ทำให้ LED ขา 10 (Active-Low) ติดนานเท่าไร และดับนานเท่าไรในแต่ละรอบ", ["ติด 0.5 วินาที ดับ 1.5 วินาที", "ติด 1.5 วินาที ดับ 0.5 วินาที", "ติด 1 วินาที ดับ 1 วินาที", "ติดค้างตลอด"], "LOW = ติด แล้ว delay(500) จากนั้น HIGH = ดับ แล้ว delay(1500)", "pinMode(10, OUTPUT);\n// loop\ndigitalWrite(10, LOW);\ndelay(500);\ndigitalWrite(10, HIGH);\ndelay(1500);"],
+["m", "ขณะ Mirobot มีไฟเลี้ยง ห้ามสัมผัสส่วนใดโดยตรง", ["มอเตอร์ข้อต่อที่ 6 และชิป เพราะอาจร้อนมาก", "ฐานของแขน", "สาย USB", "บล็อกไม้"], "คู่มือเตือนว่ามอเตอร์ข้อต่อที่ 6 และชิปมีอุณหภูมิสูงขณะทำงาน"],
+["m", "ขณะแขนกำลังเคลื่อนที่ ห้ามวางนิ้วไว้ที่ใด", ["ช่องว่างระหว่างแขนบนกับแขนล่าง หรือแขนล่างกับฐาน", "บนโต๊ะห่างจากแขน 1 เมตร", "บนปุ่มของกล่อง", "บนคีย์บอร์ดคอม"], "ช่องว่างระหว่างแขนแต่ละท่อนอาจหนีบนิ้วได้"],
+["m", "เมื่อปิดเครื่อง Mirobot คู่มือแนะนำให้ทำอะไรกับอุปกรณ์ภายนอก (กล่องขยาย เซนเซอร์สี สายพาน ฯลฯ)", ["ถอดและปลดการเชื่อมต่อออกทุกครั้ง", "เสียบค้างไว้ตลอด", "เปิดค้างไว้ให้ทำงานต่อ", "กด Homing ซ้ำ"], "ถ้าไม่ถอด แขนกลหรืออุปกรณ์ภายนอกอาจเสียหาย"],
+["m", "แขน Mirobot รุ่นนี้ไม่ได้ออกแบบมาสำหรับงานใด", ["งานเลเซอร์สลัก (laser engraving)", "งานหยิบวางบล็อก", "งานวาดภาพด้วยปากกา", "งานคัดแยกสี"], "คู่มือระบุว่าไม่ได้ออกแบบมาสำหรับงานเลเซอร์สลัก"],
+["m", "ขั้นตอนต่อสาย Mirobot ข้อใดถูก", ["แขน ↔ กล่องขยาย ด้วยสาย IDC และ กล่อง ↔ คอม ด้วยสาย USB", "แขน ↔ คอม ด้วยสาย HDMI", "แขน ↔ กล่อง ด้วยสาย LAN", "ต่อแขนเข้าปลั๊ก 220V โดยตรง"], "ขั้นตอนที่ 1 ใช้สาย IDC ต่อแขนกับกล่อง ขั้นตอนที่ 2 ใช้ USB ต่อกล่องกับคอม"],
+["m", "ใน Joint Mode / Coord Mode ของ WLKATA Studio ค่า Step หมายถึงอะไร", ["ระยะก้าวของการเคลื่อนที่ต่อการกดปุ่มหนึ่งครั้ง", "จำนวนจุด Teaching", "ความเร็วมอเตอร์", "จำนวนแกน"], "ผู้ใช้กำหนด Speed (ความเร็ว) และ Step (ระยะก้าว) ได้จากช่องรับค่า"],
+["m", "ในหน้า Teaching ปุ่ม Step ใช้ทำอะไร", ["ให้แขนรันทีละจุดตามลำดับ (ทีละแถว)", "ตั้งระยะก้าว", "บันทึกไฟล์", "ลบจุดทั้งหมด"], "Run = รันทั้งไฟล์ ส่วน Step = รันทีละแถว เหมาะกับการตรวจทีละจุด"],
+["m", "เมนู Download ในหน้า Teaching ทำอะไร", ["ส่งไฟล์ลงกล่อง Multifunctional Extender Box ในรูปแบบ G-code", "ดาวน์โหลด WLKATA Studio เวอร์ชันใหม่", "ดาวน์โหลดไดรเวอร์ CH340", "โหลดไฟล์จากอินเทอร์เน็ต"], "Download = ส่งไฟล์ลงกล่องขยาย ส่วน Export = ส่งออกเป็นไฟล์ .gcode ในคอม"],
+["m", "บันทึกโปรเจกต์ชื่อ <code>data25.qnd</code> แล้ว Download ลงกล่อง ชื่อที่เห็นบนกล่องคืออะไร", ["data25", "data25.qnd", "data25.gcode", "project1"], "ชื่อบนกล่องอ้างอิงชื่อไฟล์โดยตัดนามสกุลออก"],
+["m", "หลังกด Update แก้ตำแหน่งจุด Teaching คู่มือแนะนำให้ทำอะไร", ["ทดสอบรันด้วยความเร็วต่ำ เพื่อป้องกันการชน", "รันด้วยความเร็วสูงสุดทันที", "ลบไฟล์แล้วสร้างใหม่", "ปิดเครื่องทันที"], "ทดสอบด้วย Low Speed ทุกครั้งหลังอัปเดตจุด"],
+["m", "อุปกรณ์ใดมีเฉพาะในชุด Professional Kit ของ Mirobot", ["รีโมต Bluetooth แบบไร้สาย", "กล่องขยายอเนกประสงค์", "ที่จับปากกา", "กริปเปอร์เซอร์โวขนาดเล็ก"], "กล่องขยาย ที่จับปากกา และ Micro Servo Gripper มีทุกชุด ส่วนรีโมต Bluetooth มีเฉพาะ Professional Kit"],
+["m", "Mirobot ส่งสัญญาณ PWM สำหรับคุมกริปเปอร์หรือถ้วยดูดได้กี่ชุด", ["2 ชุด", "1 ชุด", "4 ชุด", "6 ชุด"], "คู่มือหัวข้อ G-code: Mirobot ส่ง PWM ได้ 2 ชุด"],
+["g", "คำสั่ง <code>$HH</code> ต่างจาก <code>$H</code> อย่างไร", ["$HH คืนศูนย์ทีละแกนเรียงลำดับ แกน 1 → 5 ส่วน $H คืนศูนย์ทุกแกนพร้อมกัน", "$HH เร็วกว่า 2 เท่า", "$HH หยุดฉุกเฉิน", "$HH คืนศูนย์แกน 7 อย่างเดียว"], "$H{1}: ไม่ใส่ = พร้อมกันทุกแกน, H = เรียงลำดับ, 7 = แกน 7, E = compact"],
+["g", "<code>$HE</code> (Compact return to zero) ทำงานอย่างไร", ["คืนศูนย์แกน 2, 3 ก่อน แล้วจึงแกน 1, 4, 5 เพื่อเลี่ยงการชนของรอบแขน", "คืนศูนย์เฉพาะแกน E", "คืนศูนย์แล้วปิดเครื่อง", "ลบค่าพารามิเตอร์ทั้งหมด"], "โหมด E ช่วยหลีกเลี่ยงการชนวัตถุรอบ ๆ แขนกล"],
+["g", "คำสั่ง <code>$M</code> ทำอะไร", ["พาแขนไปตำแหน่ง 0 องศาของทุกแกนอย่างรวดเร็ว", "Homing แบบเรียงลำดับ", "แสดงเมนู", "ปิดมอเตอร์"], "$M = Return to zero (ท่า 0° ในโหมด Angle) ไม่มีพารามิเตอร์"],
+["g", "ถ้าไม่ได้ตั้งค่า F ไว้เลย ค่าความเร็วเริ่มต้นตามคู่มือคือเท่าไร", ["2000 mm/min", "100 mm/min", "5000 mm/min", "0 (แขนไม่ขยับ)"], "F{1}: หน่วย mm/min ค่าเริ่มต้น = 2000"],
+["g", "คำสั่ง <code>M21 G91 Y10</code> ทำอะไร", ["หมุนข้อต่อที่ 2 เพิ่มไปทางบวกอีก 10 องศา จากตำแหน่งปัจจุบัน", "หมุนข้อต่อที่ 2 ไปที่มุม 10 องศาพอดี", "เลื่อนปลายแขนไป Y = 10 มม.", "รอ 10 วินาที"], "M21 = โหมดมุม, G91 = เพิ่มจากตำแหน่งเดิม, Y = แกนที่ 2"],
+["g", "คำสั่ง G-code ที่ส่งให้ Mirobot ทุกบรรทัดต้องจบด้วยอะไร", ["อักขระขึ้นบรรทัดใหม่ <code>\n</code>", "เครื่องหมาย ;", "คำว่า END", "เครื่องหมาย @"], "ทุกคำสั่งต้องจบด้วย newline (\n) และตัวอักษรไม่สนพิมพ์เล็ก-ใหญ่"],
+["g", "ส่ง <code>$h</code> ขณะแขนยังรันคำสั่งอื่นอยู่ จะขึ้น Error ใด", ["E107 (Not idle)", "E118", "E100", "E116"], "E107 = แขนกำลังทำงาน ให้รอเสร็จก่อนแล้วค่อยส่งคำสั่งใหม่"],
+["g", "ขึ้น <code>E109</code> (Homing not enabled) ต้องแก้อย่างไร", ["ส่ง <code>$22=1</code> เปิด Homing แล้วส่ง <code>$20=1</code> เปิด Soft Limit", "ส่ง <code>M3 S0</code>", "ส่ง <code>$M</code>", "เปลี่ยนสาย USB"], "ต้องเปิด homing ($22) ก่อน soft limit ($20) จึงจะทำงานได้"],
+["g", "ส่ง <code>$36=-10</code> แล้วขึ้น Error ใด", ["E103 (Value &lt; 0) ใส่ค่าติดลบในพารามิเตอร์ที่ห้ามติดลบ", "E111", "E113", "E118"], "ค่าที่ถูกคือ $36=10 (จำนวนจุด interpolation)"],
+["g", "ส่งคำสั่งหยุดฉุกเฉิน <code>%</code> ระหว่างที่แขนกำลังทำ Homing จะขึ้นรหัสใด", ["A103 (Abort during cycle)", "A105", "E100", "A101"], "A103 = ถูกยกเลิกกลางคัน แก้ด้วยการ Homing ใหม่ ($h)"],
+["g", "คำสั่งนี้ทำให้แขน 01 ทำอะไร", ["เปลี่ยนเป็นโหมดมุม แล้วพาทุกข้อต่อกลับไปที่ 0 องศา", "พาปลายแขนไปจุดออริจิน X0 Y0 Z0", "Homing ทุกแกน", "รันไฟล์ชื่อ X0"], "M21 = Angle mode, G90 = Absolute, X..C = มุมแกน 1–6 ทั้งหมดเป็น 0° (คล้าย $M)", "@01 M21 G90 G00 X0 Y0 Z0 A0 B0 C0 F2000"],
+["h", "LVGL ที่ใช้สร้างหน้าจอ HMI-485 ย่อมาจากอะไร", ["Light and Versatile Graphics Library", "Low Voltage Graphic Logic", "Linux Visual GUI Loader", "Large Video Graphics Layer"], "LVGL เป็นไลบรารีกราฟิกโอเพนซอร์สสำหรับสร้าง GUI บนไมโครคอนโทรลเลอร์"],
+["h", "ไลบรารี LVGL เขียนด้วยภาษาใด จึงพอร์ตไปใช้กับฮาร์ดแวร์ได้หลายแบบ", ["ภาษา C", "ภาษา Python", "ภาษา Java", "ภาษา JavaScript"], "เขียนด้วยภาษา C จึงเป็นอิสระจากฮาร์ดแวร์และใช้กับจอ TFT, OLED, ePaper ได้"],
+["h", "LVGL มี Widget (ส่วนประกอบ GUI) สำเร็จรูปให้ใช้ประมาณกี่แบบ", ["มากกว่า 30 แบบ", "5 แบบ", "10 แบบ", "ไม่มีเลย ต้องวาดเองทั้งหมด"], "มีมากกว่า 30 แบบ เช่น ปุ่ม แผนภูมิ แถบเลื่อน"],
+["h", "EEZ Studio เป็นเครื่องมือแบบใด", ["โอเพนซอร์สแบบ Low-Code ลากวางออกแบบหน้าจอแล้วสร้างโค้ดให้อัตโนมัติ", "โปรแกรมวาดรูป 3 มิติ", "โปรแกรมคอมไพล์ Arduino", "โปรแกรมสั่งแขนกลโดยตรง"], "ออกแบบ GUI แบบ Drag-and-Drop รองรับ LVGL แล้วสร้างโค้ดต้นฉบับไปรวมกับเฟิร์มแวร์"],
+["h", "ในโฟลเดอร์โปรเจกต์ของจอ HMI-485 มีไฟล์หลักอะไรบ้าง", ["ไฟล์ .ino (ส่วน Arduino) และไฟล์ .eez-project (ส่วน EEZ Studio)", "ไฟล์ .exe และ .dll", "ไฟล์ .gcode และ .qnd", "ไฟล์ .pdf อย่างเดียว"], "เช่น NewProject.ino กับ Template.eez-project อยู่ในโฟลเดอร์เดียวกัน"],
+["h", "คู่มือแนะนำให้เริ่มสร้างโปรเจกต์จอใหม่อย่างไร", ["เปิด HMI485-Template แล้ว Save As เป็นชื่อใหม่", "สร้างไฟล์ .ino เปล่าแล้วเขียนเองทั้งหมด", "ดาวน์โหลดจาก WLKATA Studio", "คัดลอกโฟลเดอร์ libraries"], "คัดลอกโปรแกรมต้นแบบ HMI485-Template ด้วย Save As เพื่อให้ได้โครงสร้างชุดคำสั่งแสดงหน้าจอ"],
+["h", "ปุ่ม Run ใน EEZ Studio ใช้ทำอะไร", ["ทดสอบหน้าจอที่ออกแบบในโปรแกรมก่อน (กลับไปแก้ด้วยปุ่ม Edit)", "อัปโหลดลงจอทันที", "ลบโปรเจกต์", "เปิด Arduino IDE"], "ลำดับคือ Save → Run เพื่อทดสอบ → Build เมื่อต้องการสร้างไฟล์ไลบรารี"],
+["h", "Binding ใน EEZ Studio หมายถึงอะไร", ["การเชื่อมตัวแปรบนหน้าจอ (GUI) กับโค้ด C/C++ ให้อัปเดตค่ากันอัตโนมัติ", "การผูกสายไฟเข้าจอ", "การรวมไฟล์รูปภาพ", "การตั้งรหัสผ่านโปรเจกต์"], "Binding เป็นสะพานระหว่าง UI กับเฟิร์มแวร์ เก็บไว้ในไฟล์ vars.c และ vars.h"],
+["h", "ค่า Preview value ของ Label ที่ใช้ Expression มีไว้ทำอะไร", ["แสดงข้อความตัวอย่าง (เช่น Count = 0) ในหน้าออกแบบ ให้จัดวางง่าย", "กำหนดค่าเริ่มต้นของตัวแปรบนจอจริง", "ตั้งรหัสผ่าน", "ตั้งขนาดตัวอักษร"], "เพราะตอนออกแบบยังไม่มีค่าจริงของตัวแปร จึงใส่ข้อความตัวอย่างไว้ดูขนาด"],
+["h", "Widget Switch เหมาะกับการควบคุมค่าแบบใด", ["ค่าที่มีสองสถานะ เช่น เปิด/ปิด, เริ่ม/หยุด", "ค่าตัวเลขต่อเนื่อง 0–100", "ข้อความยาว", "รูปภาพ"], "Switch เป็นสวิตช์ ON/OFF สำหรับสถานะสองแบบ (binary state)"],
+["h", "วิธีเพิ่ม Widget ลงบนหน้า Main ตามคู่มือคือ", ["คลิกเมาส์ขวาบนหน้า แล้วเลือก Add Widget", "ดับเบิลคลิกที่ไฟล์ .ino", "กด Build สองครั้ง", "พิมพ์ชื่อ widget ใน vars.c"], "คลิกขวา → Add Widget แล้วเลือกชนิด เช่น Label, Button, Switch"],
+["h", "ต้องการเปลี่ยนข้อความบนปุ่ม (Button) ต้องแก้ที่ใด", ["Label ที่อยู่ภายใต้ Button (SPECIFIC → Text)", "ช่อง Events ของปุ่ม", "ไฟล์ vars.h", "ช่อง Name ของหน้า"], "เมื่อเพิ่มปุ่มจะมี Label มาให้อัตโนมัติ แก้ข้อความได้เหมือน Label ทั่วไป"],
+["h", "ขา VOUT ของจอ HMI-485 เลือกจ่ายแรงดันใดได้", ["5V หรือ 3.3V (กำหนดด้วยตัวต้านทานบนบอร์ด)", "12V หรือ 24V", "220V AC", "เลือกได้ทุกค่าจากโปรแกรม"], "ขา VOUT จ่าย 5V หรือ 3.3V ส่วนแบตเตอรี่ใช้ลิเธียม 3.7V ขั้ว MX1.25"],
+["h", "จอได้รับข้อความ <code>@05o132=330,12</code> แล้วถอดด้วย MessageParser ค่า <code>p1.valueCount</code> เท่ากับเท่าไร", ["2", "1", "3", "5"], "มีค่า 2 ค่าคือ 330 และ 12 อยู่ใน p1.values[0] และ p1.values[1] ส่วน p1.header = \"@05\""],
+["v", "Base Frame (เฟรมฐาน) ของแขนกลยึดติดกับส่วนใด", ["Link 0 (Ground Link) คือฐาน", "Link สุดท้าย", "ปลายเครื่องมือ", "ข้อต่อที่ 3"], "Base frame ยึดกับ Link 0 ส่วน TCP frame ยึดกับ Link สุดท้าย"],
+["v", "วัตถุแข็งเกร็งสองชิ้นที่สัมผัสกันถาวรและเคลื่อนที่สัมพัทธ์กันได้ เรียกว่าอะไร", ["คู่วักย์จลนศาสตร์ (Kinematic pair) หรือข้อต่อ", "ก้านต่อเชิงประกอบ", "Base frame", "TCP"], "ก้านต่อสองชิ้นเชื่อมกันที่ข้อต่อ อธิบายการเคลื่อนที่ด้วยพิกัดข้อต่อหนึ่งตัว"],
+["v", "ค่าพิกัดของข้อต่อหมุน (R-joint) และข้อต่อเลื่อน (P-joint) ใช้หน่วยอะไร", ["R-joint เป็นเรเดียน / P-joint เป็นเมตร", "ทั้งคู่เป็นนิวตัน", "R-joint เป็นเมตร / P-joint เป็นองศา", "ทั้งคู่เป็นวินาที"], "ข้อต่อหมุนวัดเป็นมุม (radians) ข้อต่อเลื่อนวัดเป็นระยะ (meters)"],
+["v", "ทิศทาง (Orientation) ของวัตถุในปริภูมิ 3 มิติ บอกด้วยตัวแปรชุดใด", ["Roll, Pitch, Yaw", "X, Y, Z", "Link, Joint, Frame", "Speed, Force, Torque"], "3 มิติ: ตำแหน่ง X Y Z และทิศทาง Roll Pitch Yaw รวม 6 DOF"],
+["r", "เทียบกับ RS-485 การสื่อสารแบบ RS-232 เป็นอย่างไร", ["ระยะสั้น (~15 m) และต่อได้แบบ 1:1 เท่านั้น", "ไกลกว่า RS-485", "ต่อได้หลายตัวบนบัส", "ทนสัญญาณรบกวนสูงกว่า"], "RS-232 ใช้กับ Serial Port คอมพิวเตอร์ ไม่เหมาะกับระยะไกล"],
+["r", "RS-422 ต่างจาก RS-485 อย่างไร", ["RS-422 ส่งแบบ Full Duplex เท่านั้น และ 1 Master ต่อได้ 10 Slaves", "RS-422 ไร้สาย", "RS-422 ส่งได้ไกลกว่า 10 กม.", "RS-422 ใช้สายเส้นเดียว"], "RS-422 เป็นรากฐานก่อนพัฒนาเป็น RS-485 ที่ทำ Multi-drop ได้"],
+["r", "CAN Bus ฉลาดกว่า RS-485 เพราะอะไร", ["มี Frame, Arbitration และ Error Handling ในตัว", "ใช้สายเส้นเดียว", "ไม่ต้องมีสาย", "ส่งได้แค่ 1 อุปกรณ์"], "CAN ใช้สายคู่บิดเกลียวคล้าย RS-485 นิยมในยานยนต์และหุ่นยนต์"],
+["r", "ตามมาตรฐาน RS-485 ต่ออุปกรณ์บนสายเส้นเดียวได้ประมาณกี่ตัว และเร็วสุดเท่าไร", ["ประมาณ 32 nodes และเร็วสุด ~10 Mbps (ขึ้นกับระยะ)", "2 ตัว และ 9600 bps", "1,000 ตัว และ 1 Gbps", "1 ตัว และ 115200 bps"], "บาง driver รองรับมากกว่า 32 ตัว ความเร็วลดลงเมื่อสายยาวขึ้น"],
+["r", "การตั้งค่าพอร์ตแบบ <code>8N1</code> หมายถึงอะไร", ["ข้อมูล 8 บิต, ไม่มี Parity, Stop bit 1 บิต", "8 อุปกรณ์, ไม่มีสาย, 1 เมตร", "ความเร็ว 81 bps", "8 โวลต์ 1 แอมป์"], "8N1 เป็นรูปแบบข้อมูลที่ใช้บ่อย เช่น SERIAL_8N1 ใน Serial2.begin()"]
+];
+const SUM={
+ v:['คำศัพท์หุ่นยนต์',['<b>Kinematics</b> ไม่คิดแรง ใช้เรขาคณิต · <b>Dynamics</b> คิดแรง มวล โมเมนต์ความเฉื่อย','<b>Forward K.</b> มุมข้อต่อ → ตำแหน่งปลายแขน · <b>Inverse K.</b> ตำแหน่ง → มุมข้อต่อ (ยากกว่า)','<b>DOF</b> = จำนวนตัวแปรอิสระ · 2D = 3 (x, y, θ) · 3D = 6 (XYZ + Roll Pitch Yaw)','<b>Link</b> วัตถุแข็งเกร็ง · ยึดแน่นไม่ขยับ = ก้านต่อเชิงประกอบ 1 ชิ้น','<b>Joint</b> R = หมุน (บานพับ) · P = เลื่อนตรง','<b>Joint effort</b> P: นิวตัน (N) · R: นิวตัน-เมตร (Nm)','<b>Actuated</b> มีมอเตอร์ · <b>Free</b> ไม่มี','<b>TCP frame</b> ติด Link สุดท้าย · <b>Base frame</b> ติด Link 0']],
+ m:['แขน Mirobot',['6 DOF: J1 ฐาน · J2 ไหล่ · J3 ศอก · J4–J6 ข้อมือ · J7 สายพาน/ราง','ห้ามบิด J1, J3 ด้วยมือ · ยกจับแขนล่าง + ฐาน · ปิดเครื่องก่อนเปลี่ยนหัว','Homing หลังเปิดเครื่อง / หยุดฉุกเฉิน / ต่อใหม่ · หลัง Homing ≈ X198.6 Y0 Z230.7','ไดรเวอร์ CH340 · WLKATA Studio: Add เพิ่มจุด, Update เขียนทับ, .qnd / Export .gcode','ไฟกล่อง: แดงกะพริบ Offline · แดงค้าง Alarm · เขียว Idle · น้ำเงิน Run · ขาว เล่นไฟล์','กล่อง: OK ค้าง = reset/Homing · ระหว่างรัน OK = pause, ← = stop']],
+ g:['G-code',[['$H','Homing'],['G00 / G01','เร็วสุด / เส้นตรง'],['G02 / G03','โค้งตามเข็ม / ทวนเข็ม'],['G04 P1.5','รอ 1.5 วินาที'],['G05','แบบประตู (สูง $49)'],['G90 / G91','สัมบูรณ์ / สัมพัทธ์'],['M20 / M21','พิกัดปลายแขน / มุมข้อต่อ'],['M3 S..','0 ปิด · 500 เป่า · 1000 ดูด · 40/60 gripper'],['F','mm/min (จำเป็น ยกเว้น G00)'],['M50','ปลดล็อกแกน'],['? / $$','ถามสถานะ / ดูพารามิเตอร์'],['E108','Alarm lock → $h'],['E111','G90+G91 บรรทัดเดียว'],['E113','ไม่มี F'],['E118','นอกพื้นที่ทำงาน'],['A101 / A102','hard limit (ปิด-เปิด+Homing) / soft limit (ขยับกลับ)']]],
+ i:['บอร์ด IDX-485',['ESP32-C5 RISC-V 240MHz, WiFi 6 · esp32 package <b>3.3.1</b>','ไฟ AC 220–240V → Hi-Link 5V 2A + 12V 0.83A (จ่ายจอได้) · ฟิวส์ 2A ⚠️','LED GPIO8, 9, 10 <b>Active-Low</b> · RGB WS2812 GPIO27 (Adafruit NeoPixel)','RS-485: <b>Serial2 RX4 TX5</b> · ขั้ว +A / −B / SG','ปุ่ม GPIO0 · <code>INPUT_PULLUP</code> ไม่กด = HIGH','Mirobot.h: <code>RS485_Mirobot</code>, <code>rs485Init(1,115200,4,5)</code>, MOVJ 1 MOVL 2 JUMP 3']],
+ h:['จอ HMI-485',['4.3" 800×480 ทัช · ESP32-S3 N16R8 (Flash 16MB, PSRAM 8MB)','Board ESP32S3 Dev Module · USB CDC On Boot Enabled · Flash 16MB · PSRAM OPI','EEZ: LVGL with EEZ Flow, <b>LVGL 8.x</b> · include <code>lvgl.h</code> · ปลายทาง <code>src\\ui</code>','ตัวแปร Native → get/set ใน <code>vars.c</code> · Arduino: <code>ui_init()</code> ครั้งเดียว, <code>ui_tick()</code> ซ้ำ','ปุ่ม: Event (Flow) → SetVariable · สวิตช์: Checked = Assignable · Label: <code>String.format()</code>','Startup: SCREEN_LOADED → Change Screen','RS-485: <b>Serial1 RX43 TX44</b> · ไฟ 7–36V · DO open-drain 450mA · I/O ผ่าน CH422G · BOOT ค้าง = ลงเฟิร์มแวร์']],
+ c:['ฟังก์ชันที่ต้องอ่านออก',[['pinMode(ขา, OUTPUT / INPUT_PULLUP)','ตั้งขาเป็นเอาต์พุต / อินพุตมี pull-up'],['digitalWrite / digitalRead','เขียน / อ่าน HIGH-LOW'],['analogWrite(ขา, 0–255)','PWM ปรับความสว่าง/ความเร็ว'],['analogRead(A0)','อ่าน ADC 12 บิต'],['delay(ms)','หน่วงเวลา มิลลิวินาที'],['Serial.begin(115200)','เริ่มพอร์ตอนุกรม'],['Serial2.begin(115200, SERIAL_8N1, 4, 5)','RS-485 ของ IDX-485'],['pixels.Color(R,G,B) + show()','ตั้งสี RGB แล้วแสดง'],['rs485Init(addr, baud)','ตั้ง address ปลายทาง'],['sendMsg("gcode", ON/OFF)','ส่งคำสั่ง รอ/ไม่รอคำตอบ'],['getStatus()','0 Offline 1 Idle 2 Alarm 3 Homing 4 Busy 5 Run'],['movePose(x,y,z,rx,ry,rz, ABS, MOVL)','ขยับปลายแขน'],['pump(ON/OFF)','เปิด/ปิดหัวดูด'],['runFile("data25")','รันไฟล์ในกล่อง'],['get_var_x() / set_var_x()','อ่าน/เขียนตัวแปรบนจอ']]],
+ r:['RS-485',['สายคู่ A(+)/B(−) แบบ differential · ไกล ~1200 m · ต่อแบบบัส','คำสั่ง <code>@01$H</code> · <code>@01%</code> หยุดฉุกเฉิน · <code>@01!</code> พัก · <code>@01~</code> ทำต่อ · <code>@01O111=test</code> รันไฟล์','กล่อง: Com → 1.RS485 · ค่าเริ่ม Addr 01, 115200 · A ↔ 485+, B ↔ 485−','getStatus(): 0 Offline · 1 Idle · 2 Alarm · 3 Homing · 4 Busy · 5 Run','จอใช้ address 99: <code>@99o131=ค่า</code> → ตอบ <code>a,b,cok</code> · <code>?</code> ท้าย = ถาม','อะแดปเตอร์ CH340E มี terminator 120Ω · ทดสอบด้วย XCOM V2.6']]
+};
+const KEYS=['ก','ข','ค','ง'];
+const EXAM_N=100;
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ans=ld('mqPractice',{});
+let exam=ld('mqExam',null);
+if(exam&&(!exam.ids||exam.ids.some(i=>!Q[i])))exam=null;
+let mode=exam&&!exam.done?'exam':'practice';
+let filter='all',list=[],pos=0,orders={},showAll=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function order(i){if(mode==='exam')return exam.ord[i];if(!orders[i])orders[i]=shuffle([0,1,2,3]);return orders[i]}
+function qhtml(q){return q[1]+(q[4]?L(q[4]):'')}
+function catName(id){return CATS.find(c=>c.id===id).name}
+function build(){list=Q.map((q,i)=>i).filter(i=>filter==='all'||Q[i][0]===filter)}
+function stats(){
+ if(mode==='exam'){
+  const n=Object.keys(exam.pick).length;$('sDone').textContent=n+'/'+exam.ids.length;$('lDone').textContent='ตอบแล้ว';
+  if(exam.done){const ok=exam.ids.filter(i=>exam.pick[i]===0).length;$('sOk').textContent=ok;$('sBad').textContent=exam.ids.length-ok;$('sPct').textContent=Math.round(ok*100/exam.ids.length)+'%'}
+  else{const a=Object.keys(exam.pick),ok=a.filter(i=>exam.pick[i]===0).length;$('sOk').textContent=ok;$('sBad').textContent=a.length-ok;$('sPct').textContent=a.length?Math.round(ok*100/a.length)+'%':'–'}
+  return}
+ const k=Object.keys(ans);const ok=k.filter(i=>ans[i].ok).length;
+ $('lDone').textContent='ทำแล้ว (คลัง '+Q.length+' ข้อ)';$('sDone').textContent=k.length+'/'+Q.length;
+ $('sOk').textContent=ok;$('sBad').textContent=k.length-ok;$('sPct').textContent=k.length?Math.round(ok*100/k.length)+'%':'–'}
+function sheet(){
+ if(mode==='exam'){
+  const st=i=>exam.pick[i]===undefined?(exam.done?'bad':''):(exam.pick[i]===0?'ok':'bad');
+  let h='';
+  for(let g=0;g<exam.ids.length;g+=20){
+   h+=`<div class="grp"><div class="nm">ข้อ ${g+1}–${Math.min(g+20,exam.ids.length)}</div><div class="bubs">${exam.ids.slice(g,g+20).map((i,n)=>`<button class="bub ${st(i)} ${!exam.done&&g+n===pos?'cur':''}" data-p="${g+n}" aria-label="ข้อ ${g+n+1}">${g+n+1}</button>`).join('')}</div></div>`}
+  $('sheetT').textContent=exam.done?'กระดาษคำตอบ (ตรวจแล้ว)':'กระดาษคำตอบ · สอบจริง';$('sheet').innerHTML=h;return}
+ $('sheetT').textContent='กระดาษคำตอบ · โหมดฝึก';const cur=list[pos];
+ $('sheet').innerHTML=CATS.map(c=>`<div class="grp"><div class="nm">${c.name}<em>${c.en}</em></div><div class="bubs">${Q.map((q,i)=>q[0]===c.id?`<button class="bub ${ans[i]?(ans[i].ok?'ok':'bad'):''} ${i===cur?'cur':''}" data-i="${i}" aria-label="ข้อ ${i+1}">${i+1}</button>`:'').join('')}</div></div>`).join('')}
+function chips(){
+ $('chips').hidden=mode==='exam';if(mode==='exam')return;
+ $('chips').innerHTML=[{id:'all',name:'ทุกหมวด'}].concat(CATS).map(c=>`<button class="chip" data-c="${c.id}" aria-pressed="${filter===c.id}">${c.name} <small>${c.id==='all'?Q.length:Q.filter(q=>q[0]===c.id).length}</small></button>`).join('')}
+function opts(q,o,cls,dis){return `<div class="opts">${o.map((k,n)=>`<button class="opt ${cls(k)}" data-k="${k}" ${dis?'disabled':''}><span class="k">${KEYS[n]}</span><span>${q[2][k]}</span></button>`).join('')}</div>`}
+function render(){
+ stats();sheet();chips();
+ $('bExam').textContent=exam&&!exam.done&&mode!=='exam'?'กลับไปสอบต่อ':'สอบจริง '+EXAM_N+' ข้อ (สุ่ม)';
+ $('bPractice').hidden=mode!=='exam';
+ if(mode==='exam'){exam.done?renderResult():renderExam();return}
+ if(pos>=list.length){
+  const ok=list.filter(i=>ans[i]&&ans[i].ok).length;
+  $('card').innerHTML=`<div class="done"><div class="big">${ok}/${list.length}</div><p>จบชุดนี้แล้ว · ถูก ${Math.round(ok*100/Math.max(1,list.length))}%</p><div class="actions" style="justify-content:center"><button class="btn solid" id="bAgain">ทำชุดนี้อีกครั้ง</button><button class="btn" id="bW2">ฝึกข้อที่ผิดซ้ำ</button></div></div>`;
+  $('bAgain').onclick=()=>{list.forEach(i=>{delete ans[i];delete orders[i]});sv('mqPractice',ans);pos=0;render()};
+  $('bW2').onclick=wrongOnly;return}
+ const i=list[pos],q=Q[i],a=ans[i],o=order(i);
+ $('card').innerHTML=`<div class="meta"><span>โหมดฝึก · ${catName(q[0])} · ข้อ ${pos+1} จาก ${list.length}</span><span>ข้อที่ ${i+1} ในคลัง</span></div>
+ <div class="q">${qhtml(q)}</div>
+ ${opts(q,o,k=>a?(k===0?'ok':(a.pick===k?'bad':'')):'',!!a)}
+ ${a?`<div class="ex"><b>${a.ok?'ถูกต้อง ✓':'ยังไม่ถูก · คำตอบที่ถูกคือ '+KEYS[o.indexOf(0)]+'. '+q[2][0]}</b><br>${q[3]}</div>`:''}
+ <div class="nav"><button class="btn" id="bPrev" ${pos===0?'disabled':''}>← ข้อก่อน</button><button class="btn solid" id="bNext">${pos===list.length-1?'ดูผล':'ข้อถัดไป →'}</button></div>`;
+ $('bPrev').onclick=()=>{pos--;render()};$('bNext').onclick=()=>{pos++;render();scrollCard()};
+}
+function renderExam(){
+ const i=exam.ids[pos],q=Q[i],o=order(i),p=exam.pick[i],left=exam.ids.length-Object.keys(exam.pick).length;
+ $('card').innerHTML=`<div class="meta"><span>สอบจริง · ข้อ ${pos+1} จาก ${exam.ids.length}</span><span>${left?'ยังไม่ตอบ '+left+' ข้อ':'ตอบครบแล้ว ✓'}</span></div>
+ <div class="q">${qhtml(q)}</div>
+ ${opts(q,o,k=>p===undefined?'':(k===0?'ok':(p===k?'bad':'')),p!==undefined)}
+ ${p===undefined?'<p class="hint">ตอบแล้วจะรู้ผลทันที (ตอบแล้วเปลี่ยนไม่ได้)</p>':`<div class="ex"><b>${p===0?'ถูกต้อง ✓':'ผิด ✗ · คำตอบที่ถูกคือ '+KEYS[o.indexOf(0)]+'. '+q[2][0]}</b><br>${q[3]}</div>`}
+ <div class="nav"><button class="btn" id="bPrev" ${pos===0?'disabled':''}>← ข้อก่อน</button>
+ <span class="actions">${pos<exam.ids.length-1?'<button class="btn" id="bNext">ข้อถัดไป →</button>':''}<button class="btn solid" id="bSubmit">ส่งคำตอบ</button></span></div>
+ <p class="warn" id="warn" hidden></p>`;
+ $('bPrev').onclick=()=>{pos--;render()};
+ if($('bNext'))$('bNext').onclick=()=>{pos++;render();scrollCard()};
+ $('bSubmit').onclick=()=>{
+  const b=$('bSubmit'),left=exam.ids.length-Object.keys(exam.pick).length;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='ยืนยันส่ง';$('warn').hidden=false;$('warn').textContent=left?'ยังไม่ได้ตอบ '+left+' ข้อ (นับเป็นผิด) กด "ยืนยันส่ง" อีกครั้งถ้าจะส่งเลย':'ตอบครบแล้ว กด "ยืนยันส่ง" เพื่อตรวจคำตอบ';return}
+  exam.done=true;exam.end=Date.now();sv('mqExam',exam);showAll=false;pos=0;render();scrollCard()};
+}
+function renderResult(){
+ const ids=exam.ids,ok=ids.filter(i=>exam.pick[i]===0).length,wrong=ids.filter(i=>exam.pick[i]!==0);
+ const mins=Math.max(1,Math.round(((exam.end||Date.now())-exam.start)/60000));
+ const byCat=CATS.map(c=>{const s=ids.filter(i=>Q[i][0]===c.id);return {c,n:s.length,ok:s.filter(i=>exam.pick[i]===0).length}}).filter(x=>x.n);
+ const view=showAll?ids:wrong;
+ $('card').innerHTML=`<div class="result"><div><div class="big">${ok}<small>/${ids.length}</small></div><p>${Math.round(ok*100/ids.length)}% · ใช้เวลา ${mins} นาที · ผิดหรือไม่ตอบ ${wrong.length} ข้อ</p></div>
+ <div class="cats">${byCat.map(x=>`<div class="crow"><span>${x.c.name}</span><span class="bar"><i style="width:${x.ok*100/x.n}%"></i></span><b>${x.ok}/${x.n}</b></div>`).join('')}</div></div>
+ <div class="actions" style="margin:16px 0"><button class="btn solid" id="bNew">สอบชุดใหม่ (สุ่มใหม่ ${EXAM_N} ข้อ)</button><button class="btn" id="bAll">${showAll?'ดูเฉพาะข้อที่ผิด':'ดูเฉลยทุกข้อ'}</button></div>
+ <h2 class="rh">${showAll?'เฉลยทุกข้อ':'ข้อที่ตอบผิด · เฉลยและเหตุผล'}</h2>
+ ${view.length?view.map(i=>{const q=Q[i],o=order(i),p=exam.pick[i],n=ids.indexOf(i)+1,right=p===0;
+  const you=p===undefined?'<p class="you no">✗ คุณไม่ได้ตอบข้อนี้</p>':`<p class="you ${right?'ok':'no'}">${right?'✓':'✗'} คุณตอบ ${KEYS[o.indexOf(p)]}. ${q[2][p]}</p>`;
+  return `<div class="rev ${right?'r-ok':''}" id="rev${n}"><div class="meta"><span>ข้อ ${n} · ${catName(q[0])}</span><span>${right?'ถูก':'ผิด'}</span></div><div class="q">${qhtml(q)}</div>${you}${right?'':`<p class="you ok">✓ คำตอบที่ถูก ${KEYS[o.indexOf(0)]}. ${q[2][0]}</p>`}<div class="ex"><b>เหตุผล</b><br>${q[3]}</div></div>`}).join(''):'<p class="done">ไม่มีข้อผิดเลย เก่งมาก 🎉</p>'}`;
+ $('bNew').onclick=newExam;$('bAll').onclick=()=>{showAll=!showAll;render()};
+}
+function newExam(){const ids=shuffle(Q.map((q,i)=>i)).slice(0,Math.min(EXAM_N,Q.length));const ord={};ids.forEach(i=>ord[i]=shuffle([0,1,2,3]));exam={ids,ord,pick:{},start:Date.now(),done:false};sv('mqExam',exam);mode='exam';pos=0;showAll=false;showTab(true);render();scrollCard()}
+function scrollCard(){window.scrollTo({top:$('pQuiz').offsetTop-10})}
+function wrongOnly(){mode='practice';const w=Object.keys(ans).filter(i=>!ans[i].ok).map(Number);if(!w.length){filter='all';build();pos=0;render();$('card').insertAdjacentHTML('afterbegin','<p class="warn">ยังไม่มีข้อที่ตอบผิดในโหมดฝึก</p>');return}w.forEach(i=>{delete ans[i];delete orders[i]});sv('mqPractice',ans);list=w;pos=0;filter='';render()}
+$('card').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const k=+b.dataset.k;
+ if(mode==='exam'){if(exam.done||exam.pick[exam.ids[pos]]!==undefined)return;exam.pick[exam.ids[pos]]=k;sv('mqExam',exam);render();return}
+ const i=list[pos];ans[i]={pick:k,ok:k===0};sv('mqPractice',ans);render()});
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('.bub');if(!b)return;
+ if(mode==='exam'){
+  if(exam.done){showAll=true;showTab(true);render();const t=$('rev'+(+b.dataset.p+1));if(t)t.scrollIntoView({block:'start'});return}
+  pos=+b.dataset.p;showTab(true);render();scrollCard();return}
+ const i=+b.dataset.i;let p=list.indexOf(i);if(p<0){filter='all';build();p=list.indexOf(i)}pos=p;showTab(true);render();scrollCard()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.c;build();const f=list.findIndex(i=>!ans[i]);pos=f<0?0:f;render()});
+$('bExam').onclick=()=>{if(exam&&!exam.done&&mode!=='exam'){mode='exam';pos=0;showTab(true);render();return}newExam()};
+$('bPractice').onclick=()=>{mode='practice';filter='all';build();const f=list.findIndex(i=>!ans[i]);pos=f<0?0:f;render()};
+$('bWrong').onclick=()=>{showTab(true);wrongOnly()};
+$('bReset').onclick=()=>{const b=$('bReset');if(b.dataset.sure){ans={};orders={};exam=null;sv('mqPractice',ans);sv('mqExam',null);b.textContent='ล้างคำตอบทั้งหมด';delete b.dataset.sure;mode='practice';filter='all';build();pos=0;render()}else{b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{b.textContent='ล้างคำตอบทั้งหมด';delete b.dataset.sure},3000)}};
+function showTab(quiz){$('tQuiz').setAttribute('aria-selected',quiz);$('tSum').setAttribute('aria-selected',!quiz);$('pQuiz').hidden=!quiz;$('pSum').hidden=quiz}
+$('tQuiz').onclick=()=>showTab(true);$('tSum').onclick=()=>showTab(false);
+$('sum').innerHTML=CATS.map(c=>{const [t,items]=SUM[c.id];const body=Array.isArray(items[0])?`<div class="scroll"><table>${items.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td></tr>`).join('')}</table></div>`:`<ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`;return `<div class="sum"><h3>${t}</h3>${body}</div>`}).join('');
+build();if(mode==='practice'){const f=list.findIndex(i=>!ans[i]);pos=f<0?0:f}render();
+}
+</script>
+
+</body>
+</html>
